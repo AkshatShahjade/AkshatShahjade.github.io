@@ -1,0 +1,109 @@
+---
+// About component
+---
+
+<section id="about" class="section">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-text">
+        <p class="section-label reveal reveal-1">About Me</p>
+        <h2 class="section-title reveal reveal-2">Who I am</h2>
+        <div class="about-body reveal reveal-3">
+          <p>
+            Hey! I'm Akshat — a Mathematics & Scientific Computing undergraduate at
+            <strong>IIT Kanpur</strong>, driven by a deep curiosity for how things work and how they can be built
+            better.
+          </p>
+          <p>
+            I enjoy working across the full spectrum of software — from building <strong>AI-powered agentic systems</strong>
+            and <strong>data pipelines</strong> to crafting polished <strong>mobile apps</strong> and <strong>full-stack web tools</strong>.
+            I'm at my best when I'm solving a problem that actually matters to people.
+          </p>
+          <p>
+            Outside of code, I've competed nationally in quizzes, directed short films, achieved
+            a <strong>DELF B1</strong> certification in French, and created a graphic novel recreation of
+            <em>A Tale of Two Cities</em>. I bring the same attention to detail from those pursuits
+            to everything I build.
+          </p>
+        </div>
+      </div>
+
+      <div class="about-stats reveal reveal-4">
+        <div class="stat-card glass-card">
+          <span class="stat-number">AIR 761</span>
+          <span class="stat-label">JEE Advanced 2023</span>
+        </div>
+        <div class="stat-card glass-card">
+          <span class="stat-number">B1</span>
+          <span class="stat-label">French (DELF)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: start;
+  }
+
+  .about-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    color: var(--text-secondary);
+    font-size: 1.05rem;
+    line-height: 1.8;
+    margin-top: 1.25rem;
+  }
+
+  .about-body strong, .about-body em {
+    color: var(--text-primary);
+    font-style: normal;
+  }
+
+  .about-stats {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    padding-top: 4rem;
+  }
+
+  .stat-card {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    text-align: center;
+  }
+
+  .stat-number {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 2rem;
+    font-weight: 700;
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .stat-label {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  @media (max-width: 768px) {
+    .about-grid {
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+    }
+
+    .about-stats {
+      padding-top: 0;
+    }
+  }
+</style>

@@ -1,0 +1,181 @@
+---
+// Experience component — Tech Mahindra internship
+---
+
+<section id="experience" class="section">
+  <div class="container">
+    <p class="section-label reveal reveal-1">Experience</p>
+    <h2 class="section-title reveal reveal-2">Where I've Worked</h2>
+
+    <div class="experience-card glass-card reveal reveal-3">
+      <div class="exp-header">
+        <div class="exp-logo" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="2" y="7" width="20" height="14" rx="2"/>
+            <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+            <line x1="12" y1="12" x2="12" y2="16"/>
+            <line x1="10" y1="14" x2="14" y2="14"/>
+          </svg>
+        </div>
+        <div class="exp-meta">
+          <h3 class="exp-title">Summer Intern</h3>
+          <p class="exp-company">Tech Mahindra</p>
+        </div>
+        <div class="exp-date">
+          <time datetime="2026-05">May 2026</time> – <time datetime="2026-07">Jul 2026</time>
+        </div>
+      </div>
+
+      <div class="exp-project">
+        <h4>SQL → PostgreSQL Agentic Migration Validator</h4>
+        <a
+          href="https://github.com/AkshatShahjade/Data_Migration_Validation_MCP_Agent"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="exp-github-link"
+          aria-label="View project on GitHub"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+          GitHub
+        </a>
+      </div>
+
+      <ul class="exp-bullets">
+        <li>Built an <strong>agentic AI system</strong> using the Model Context Protocol (MCP) that autonomously validates enterprise data migrations from SQL Server to PostgreSQL, orchestrated via a <strong>LangGraph</strong> state machine.</li>
+        <li>Designed a pluggable <strong>multi-LLM adapter layer</strong> supporting Ollama (local/offline), OpenAI GPT-4o, and Google Gemini for AI-driven tasks including semantic column mapping, PII detection, schema drift analysis, and fuzzy duplicate resolution.</li>
+        <li>Implemented statistical validation checks (row counts, null-rate drift, distribution KS-tests, referential integrity, freshness monitoring) surfaced as <strong>MCP tools</strong> consumed by the AI agent.</li>
+        <li>Containerised source and target databases using <strong>Docker Compose</strong>, enabling a fully reproducible, self-contained validation environment with automated schema initialisation.</li>
+      </ul>
+
+      <div class="exp-tags">
+        {['Python', 'FastMCP', 'LangGraph', 'SQL Server', 'PostgreSQL', 'Ollama', 'Docker', 'Great Expectations'].map((tag) => (
+          <span class="tag">{tag}</span>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .experience-card {
+    padding: 2rem 2.25rem;
+    margin-top: 2.5rem;
+  }
+
+  .exp-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .exp-logo {
+    width: 52px;
+    height: 52px;
+    border-radius: var(--radius-md);
+    background: var(--tag-bg);
+    display: grid;
+    place-items: center;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .exp-meta {
+    flex: 1;
+  }
+
+  .exp-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.2rem;
+  }
+
+  .exp-company {
+    font-size: 0.95rem;
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .exp-date {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    background: var(--bg-3);
+    padding: 0.3rem 0.8rem;
+    border-radius: 100px;
+    white-space: nowrap;
+    align-self: flex-start;
+  }
+
+  .exp-project {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.85rem 1.1rem;
+    background: var(--bg-3);
+    border-radius: var(--radius-sm);
+    margin-bottom: 1.25rem;
+    flex-wrap: wrap;
+  }
+
+  .exp-project h4 {
+    flex: 1;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .exp-github-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--accent);
+    background: var(--tag-bg);
+    padding: 0.3rem 0.75rem;
+    border-radius: 100px;
+    transition: background var(--transition);
+  }
+
+  .exp-github-link:hover {
+    background: var(--accent);
+    color: #fff;
+    opacity: 1;
+  }
+
+  .exp-bullets {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .exp-bullets li {
+    color: var(--text-secondary);
+    padding-left: 1.4rem;
+    position: relative;
+    font-size: 0.95rem;
+    line-height: 1.7;
+  }
+
+  .exp-bullets li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+  }
+
+  .exp-bullets strong {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .exp-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+</style>

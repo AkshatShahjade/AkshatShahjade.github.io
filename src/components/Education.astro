@@ -1,0 +1,162 @@
+---
+// Education component
+const education = [
+  {
+    year: '2023 – Present',
+    degree: 'BS, Mathematics and Scientific Computing',
+    institute: 'Indian Institute of Technology Kanpur',
+    performance: '',
+    icon: '🏛️',
+  },
+  {
+    year: '2023',
+    degree: 'CBSE (Class XII)',
+    institute: 'New Greenfield Public Academy, Indore',
+    performance: '95.8%',
+    icon: '📚',
+  },
+  {
+    year: '2021',
+    degree: 'IGCSE (Class X)',
+    institute: 'Choithram International School, Indore',
+    performance: '95.5%',
+    icon: '🎒',
+  },
+];
+---
+
+<section id="education" class="section">
+  <div class="container">
+    <p class="section-label reveal reveal-1">Education</p>
+    <h2 class="section-title reveal reveal-2">Academic Background</h2>
+
+    <div class="education-timeline">
+      {education.map((edu, i) => (
+        <div class={`edu-entry reveal reveal-${i + 2}`}>
+          <div class="edu-year-col">
+            <span class="edu-year">{edu.year}</span>
+          </div>
+          <div class="edu-connector" aria-hidden="true">
+            <div class="edu-dot"></div>
+            <div class="edu-line"></div>
+          </div>
+          <div class="edu-card glass-card">
+            <div class="edu-header">
+              <span class="edu-icon" aria-hidden="true">{edu.icon}</span>
+              <span class="edu-perf">{edu.performance}</span>
+            </div>
+            <h3 class="edu-degree">{edu.degree}</h3>
+            <p class="edu-institute">{edu.institute}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .education-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    margin-top: 3rem;
+    position: relative;
+  }
+
+  .edu-entry {
+    display: grid;
+    grid-template-columns: 140px 40px 1fr;
+    align-items: start;
+    gap: 0;
+  }
+
+  .edu-year-col {
+    padding-top: 1.5rem;
+    text-align: right;
+    padding-right: 1.5rem;
+  }
+
+  .edu-year {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent);
+    font-family: 'Space Grotesk', sans-serif;
+    white-space: nowrap;
+  }
+
+  .edu-connector {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 1.5rem;
+  }
+
+  .edu-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--accent-gradient);
+    flex-shrink: 0;
+    box-shadow: 0 0 0 4px var(--accent-glow);
+  }
+
+  .edu-line {
+    width: 2px;
+    flex: 1;
+    min-height: 30px;
+    background: linear-gradient(to bottom, var(--accent), transparent);
+    margin-top: 4px;
+  }
+
+  .edu-entry:last-child .edu-line {
+    display: none;
+  }
+
+  .edu-card {
+    padding: 1.25rem 1.5rem;
+    margin-left: 1rem;
+  }
+
+  .edu-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+  }
+
+  .edu-icon {
+    font-size: 1.4rem;
+  }
+
+  .edu-perf {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--tag-bg);
+    padding: 0.25rem 0.7rem;
+    border-radius: 100px;
+    font-family: 'Space Grotesk', sans-serif;
+  }
+
+  .edu-degree {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.25rem;
+  }
+
+  .edu-institute {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+  }
+
+  @media (max-width: 600px) {
+    .edu-entry {
+      grid-template-columns: 0px 32px 1fr;
+    }
+
+    .edu-year-col {
+      display: none;
+    }
+  }
+</style>

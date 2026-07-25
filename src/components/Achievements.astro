@@ -1,0 +1,132 @@
+---
+// Achievements component
+const achievements = [
+  {
+    rank: 'AIR 761',
+    context: 'Gen Category',
+    title: 'JEE Advanced 2023',
+    detail: 'Ranked among 1.8 lakh shortlisted candidates nationwide.',
+    year: '2023',
+    icon: '🏆',
+  },
+  {
+    rank: 'AIR 2191',
+    context: 'Gen Category',
+    title: 'JEE Mains 2023',
+    detail: 'Ranked among 1.1 million candidates nationwide.',
+    year: '2023',
+    icon: '🥇',
+  },
+  {
+    rank: 'Qualified',
+    context: 'Group A',
+    title: 'INAO 2023',
+    detail: 'Indian National Astronomy Olympiad — qualified to appear in INAO-2023.',
+    year: '2023',
+    icon: '🔭',
+  },
+  {
+    rank: 'Qualified',
+    context: '',
+    title: 'INChO 2023',
+    detail: 'Qualified to appear in the Indian National Chemistry Olympiad.',
+    year: '2023',
+    icon: '⚗️',
+  },
+];
+---
+
+<section id="achievements" class="section">
+  <div class="container">
+    <p class="section-label reveal reveal-1">Achievements</p>
+    <h2 class="section-title reveal reveal-2">Academic Accolades</h2>
+
+    <div class="achievements-grid">
+      {achievements.map((ach, i) => (
+        <div class={`ach-card glass-card reveal reveal-${(i % 4) + 1}`}>
+          <div class="ach-icon" aria-hidden="true">{ach.icon}</div>
+          <div class="ach-rank">{ach.rank}</div>
+          {ach.context && <div class="ach-context">{ach.context}</div>}
+          <h3 class="ach-title">{ach.title}</h3>
+          <p class="ach-detail">{ach.detail}</p>
+          <span class="ach-year">{ach.year}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .achievements-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1.25rem;
+    margin-top: 3rem;
+  }
+
+  .ach-card {
+    padding: 1.75rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ach-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at top center, var(--accent-glow), transparent 70%);
+    pointer-events: none;
+  }
+
+  .ach-icon {
+    font-size: 2.25rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .ach-rank {
+    font-size: 1.75rem;
+    font-weight: 700;
+    font-family: 'Space Grotesk', sans-serif;
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+  }
+
+  .ach-context {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .ach-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-top: 0.25rem;
+  }
+
+  .ach-detail {
+    font-size: 0.83rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    flex: 1;
+  }
+
+  .ach-year {
+    display: inline-flex;
+    margin-top: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--tag-bg);
+    padding: 0.2rem 0.6rem;
+    border-radius: 100px;
+    align-self: center;
+  }
+</style>

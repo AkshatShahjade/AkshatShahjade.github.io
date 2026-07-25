@@ -1,0 +1,307 @@
+/* =====================================================================
+   GLOBAL CSS — akshatshahjade.me portfolio
+   ===================================================================== */
+
+/* --- Google Fonts --- */
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap');
+
+/* --- Design Tokens (Light) --- */
+:root {
+  --bg: #f6f6f9;
+  --bg-2: #ffffff;
+  --bg-3: #eeeef6;
+  --surface: rgba(255, 255, 255, 0.65);
+  --surface-border: rgba(100, 100, 180, 0.15);
+
+  --text-primary: #111128;
+  --text-secondary: #4a4a6a;
+  --text-muted: #8888aa;
+
+  --accent: #5b4cdb;
+  --accent-2: #8b5cf6;
+  --accent-gradient: linear-gradient(135deg in oklch, #5b4cdb, #8b5cf6, #c084fc);
+  --accent-glow: rgba(91, 76, 219, 0.25);
+
+  --tag-bg: rgba(91, 76, 219, 0.1);
+  --tag-color: #5b4cdb;
+
+  --nav-bg: rgba(246, 246, 249, 0.8);
+  --nav-border: rgba(100, 100, 180, 0.12);
+  --shadow-sm: 0 2px 8px rgba(91, 76, 219, 0.06);
+  --shadow-md: 0 8px 32px rgba(91, 76, 219, 0.1);
+  --shadow-lg: 0 20px 60px rgba(91, 76, 219, 0.14);
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+
+  --transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+
+  color-scheme: light;
+}
+
+/* --- Design Tokens (Dark) --- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #09090f;
+    --bg-2: #111120;
+    --bg-3: #16162a;
+    --surface: rgba(17, 17, 32, 0.7);
+    --surface-border: rgba(139, 92, 246, 0.18);
+
+    --text-primary: #e8e8f5;
+    --text-secondary: #a0a0c0;
+    --text-muted: #5a5a7a;
+
+    --accent: #818cf8;
+    --accent-2: #c084fc;
+    --accent-gradient: linear-gradient(135deg in oklch, #818cf8, #c084fc, #f0abfc);
+    --accent-glow: rgba(129, 140, 248, 0.2);
+
+    --tag-bg: rgba(129, 140, 248, 0.12);
+    --tag-color: #818cf8;
+
+    --nav-bg: rgba(9, 9, 15, 0.85);
+    --nav-border: rgba(139, 92, 246, 0.14);
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 8px 32px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.5);
+
+    color-scheme: dark;
+  }
+}
+
+/* --- Reset & Base --- */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background-color: var(--bg);
+  color: var(--text-primary);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  line-height: 1.2;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+  transition: color var(--transition), opacity var(--transition);
+}
+
+a:hover {
+  opacity: 0.8;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+/* --- Noise texture overlay --- */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.4;
+}
+
+/* --- Layout utilities --- */
+.container {
+  width: min(1100px, 100% - 3rem);
+  margin-inline: auto;
+}
+
+.section {
+  padding-block: 7rem;
+  position: relative;
+  z-index: 1;
+}
+
+/* --- Section headings --- */
+.section-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.75rem;
+}
+
+.section-label::before {
+  content: '';
+  display: block;
+  width: 1.5rem;
+  height: 2px;
+  background: var(--accent-gradient);
+  border-radius: 2px;
+}
+
+.section-title {
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  font-weight: 700;
+  margin-bottom: 1rem;
+  background: var(--accent-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.section-subtitle {
+  font-size: 1.1rem;
+  color: var(--text-secondary);
+  max-width: 55ch;
+}
+
+/* --- Glass card --- */
+.glass-card {
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: var(--shadow-md);
+  transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+}
+
+.glass-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--accent);
+}
+
+/* --- Tags / Pills --- */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.7rem;
+  background: var(--tag-bg);
+  color: var(--tag-color);
+  border-radius: 100px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  font-family: 'Space Grotesk', sans-serif;
+  border: 1px solid transparent;
+  transition: background var(--transition), border-color var(--transition);
+}
+
+.tag:hover {
+  border-color: var(--accent);
+}
+
+/* --- Buttons --- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.4rem;
+  border-radius: 100px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: transform var(--transition), box-shadow var(--transition), opacity var(--transition);
+  text-decoration: none;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  opacity: 1;
+}
+
+.btn-primary {
+  background: var(--accent-gradient);
+  color: #fff;
+  box-shadow: 0 4px 20px var(--accent-glow);
+  border: none;
+}
+
+.btn-primary:hover {
+  box-shadow: 0 8px 30px var(--accent-glow);
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--text-primary);
+  border: 1.5px solid var(--surface-border);
+}
+
+.btn-outline:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* --- Scroll reveal animation --- */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    translate: 0 32px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.reveal {
+  opacity: 0;
+  animation: fade-up 0.6s ease forwards;
+  animation-play-state: paused;
+}
+
+.reveal.visible {
+  animation-play-state: running;
+}
+
+/* Staggered delay classes */
+.reveal-1 { animation-delay: 0.05s; }
+.reveal-2 { animation-delay: 0.12s; }
+.reveal-3 { animation-delay: 0.2s; }
+.reveal-4 { animation-delay: 0.28s; }
+.reveal-5 { animation-delay: 0.36s; }
+
+/* --- Divider --- */
+.divider {
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--surface-border), transparent);
+  margin-block: 0;
+}
+
+/* --- Responsive nav offset for jump links --- */
+[id] {
+  scroll-margin-top: 80px;
+}
+
+/* --- Reduce motion --- */
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    animation: none;
+    opacity: 1;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
