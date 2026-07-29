@@ -1,0 +1,1958 @@
+<h1 id="operating-systems-three-easy-pieces">Operating Systems: Three
+Easy Pieces</h1>
+<h2 id="compressed-edition-placement-interview-prep">Compressed Edition
+— Placement Interview Prep</h2>
+<blockquote>
+<p><strong>Source</strong>: Arpaci-Dusseau, <em>Operating Systems: Three
+Easy Pieces</em> (v0.80) <strong>Scope</strong>: Core OS placement
+topics — Processes, Scheduling, Memory, Concurrency, File Systems
+<strong>Structure</strong>: Crux → Mechanism → Policy → Tradeoffs
+(OSTEP’s signature teaching flow, preserved)</p>
+</blockquote>
+<hr />
+<h2 id="how-to-use-this-document">How to Use This Document</h2>
+<ul>
+<li><strong>CRUX boxes</strong> (<code>&gt; **CRUX**:</code>) are the
+core problem statements — understand these cold.</li>
+<li><strong>TIP boxes</strong> (<code>&gt; **TIP**:</code>) are
+engineering principles — these come up directly in system design
+interviews.</li>
+<li><strong>Key Takeaways</strong> at the end of each chapter = the 3
+things an interviewer expects you to know.</li>
+<li>Tier 2 chapters (at the end) are 1–2 page summaries of supporting
+topics.</li>
+</ul>
+<hr />
+<h1 id="part-i-virtualization">PART I: VIRTUALIZATION</h1>
+<h1 id="introduction-to-operating-systems">2. Introduction to Operating
+Systems</h1>
+<p>The <strong>operating system (OS)</strong> is responsible for making
+it easy to run programs, allowing memory sharing, and enabling device
+interaction. It achieves this via <strong>virtualization</strong>:
+taking a physical resource (such as the CPU, memory, or disk) and
+transforming it into a more general, powerful, and easy-to-use virtual
+form of itself. The OS provides standard interfaces (system calls) and
+acts as a <strong>resource manager</strong>.</p>
+<blockquote>
+<p><strong>CRUX</strong>: HOW TO VIRTUALIZE RESOURCES One central
+question we will answer in this book is quite simple: how does the
+operating system virtualize resources? This is the crux of our problem.
+Why the OS does this is not the main question, as the answer should be
+obvious: it makes the system easier to use. Thus, we focus on the how:
+what mechanisms and policies are implemented by the OS to attain
+virtualization? How does the OS do so efficiently? What hardware support
+is needed?</p>
+</blockquote>
+<p><strong>Virtualizing the CPU</strong></p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> <span class="op">*</span>str <span class="op">=</span> argv<span class="op">[</span><span class="dv">1</span><span class="op">];</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="op">(</span><span class="dv">1</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    Spin<span class="op">(</span><span class="dv">1</span><span class="op">);</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> str<span class="op">);</span> <span class="co">// → A, A, A...</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Running multiple instances of this program simultaneously
+demonstrates CPU virtualization. The OS provides the illusion of a
+nearly infinite number of virtual CPUs from a single physical
+processor.</p>
+<p><strong>Virtualizing Memory</strong></p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> <span class="op">*</span>p <span class="op">=</span> malloc<span class="op">(</span><span class="kw">sizeof</span><span class="op">(</span><span class="dt">int</span><span class="op">));</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="op">*</span>p <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="op">(</span><span class="dv">1</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    Spin<span class="op">(</span><span class="dv">1</span><span class="op">);</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">*</span>p <span class="op">=</span> <span class="op">*</span>p <span class="op">+</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;(</span><span class="sc">%d</span><span class="st">) p: </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> getpid<span class="op">(),</span> <span class="op">*</span>p<span class="op">);</span> <span class="co">// → (24113) p: 1, (24114) p: 1...</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>When running concurrently, each process allocates memory at the same
+virtual address, yet updates it independently. The OS maps each private
+<strong>virtual address space</strong> to shared physical memory.</p>
+<p><strong>Concurrency</strong> Programs executing concurrently face
+complex synchronization problems because instructions do not execute
+atomically (e.g., incrementing a shared counter requires loading,
+adding, and storing).</p>
+<blockquote>
+<p><strong>CRUX</strong>: HOW TO BUILD CORRECT CONCURRENT PROGRAMS When
+there are many concurrently executing threads within the same memory
+space, how can we build a correctly working program? What primitives are
+needed from the OS? What mechanisms should be provided by the hardware?
+How can we use them to solve the problems of concurrency?</p>
+</blockquote>
+<p><strong>Persistence</strong> System memory is volatile. The OS
+<strong>file system</strong> manages persistent storage on disk via
+system calls (e.g., <code>open</code>, <code>write</code>,
+<code>close</code>).</p>
+<blockquote>
+<p><strong>CRUX</strong>: HOW TO STORE DATA PERSISTENTLY The file system
+is the part of the OS in charge of managing persistent data. What
+techniques are needed to do so correctly? What mechanisms and policies
+are required to do so with high performance? How is reliability
+achieved, in the face of failures in hardware and software?</p>
+</blockquote>
+<p><strong>Design Goals</strong> - Build <strong>abstractions</strong>
+to make systems convenient. - Provide <strong>high performance</strong>
+(minimize overheads in time and space). - Ensure
+<strong>protection</strong> and <strong>isolation</strong> between
+applications and the OS. - Guarantee reliability, energy-efficiency, and
+security.</p>
+<p><strong>Key Takeaways</strong>: - The OS acts as a resource manager
+and virtual machine, virtualizing the CPU and memory to simplify
+execution. - Concurrency creates complex synchronization problems
+because instructions do not execute atomically. - The file system
+provides persistence to safely store data on non-volatile devices.</p>
+<h1 id="the-abstraction-the-process">4. The Abstraction: The
+Process</h1>
+<p>A <strong>process</strong> is a running program. The OS virtualizes
+the CPU to give the illusion of many CPUs by running one process,
+stopping it, and running another.</p>
+<blockquote>
+<p><strong>CRUX</strong>: HOW TO PROVIDE THE ILLUSION OF MANY CPUS?
+Although there are only a few physical CPUs available, how can the OS
+provide the illusion of a nearly-endless supply of said CPUs?</p>
+</blockquote>
+<blockquote>
+<p><strong>TIP</strong>: USE TIME SHARING (AND SPACE SHARING) Time
+sharing allows a resource (e.g., CPU, network link) to be used for a
+little while by one entity, then another. Space sharing divides a
+resource in space (e.g., disk blocks) among those who wish to use
+it.</p>
+</blockquote>
+<p>To implement virtualization, the OS relies on low-level
+<strong>mechanisms</strong> (e.g., context switches) and high-level
+<strong>policies</strong> (e.g., scheduling algorithms).</p>
+<blockquote>
+<p><strong>TIP</strong>: SEPARATE POLICY AND MECHANISM Separate
+high-level policies (which process to run) from low-level mechanisms
+(how to context switch). This modularity allows one easily to change
+policies without rethinking the mechanism.</p>
+</blockquote>
+<p><strong>Machine State</strong> A process’s machine state includes its
+<strong>address space</strong> (memory containing code and data),
+registers (Program Counter/Instruction Pointer, Stack Pointer, Frame
+Pointer), and I/O state (open files).</p>
+<p><strong>Process API</strong> - <strong>Create</strong>: Instantiate a
+new process. - <strong>Destroy</strong>: Forcefully halt a runaway
+process. - <strong>Wait</strong>: Pause execution until a process
+completes. - <strong>Miscellaneous Control</strong>: Suspend or resume
+execution. - <strong>Status</strong>: Retrieve process metrics and
+state.</p>
+<p><strong>Process Creation Steps</strong> 1. <strong>Load</strong> code
+and static data from disk into memory lazily (as needed). 2. Allocate
+and initialize the run-time <strong>stack</strong> with arguments
+(<code>argc</code>, <code>argv</code>). 3. Allocate initial memory for
+the program’s <strong>heap</strong> (used for dynamically-allocated data
+via <code>malloc</code>). 4. Initialize I/O (e.g., UNIX provides three
+open file descriptors: standard input, output, and error). 5. Transfer
+control by jumping to the <code>main()</code> entry point.</p>
+<p><strong>Process States</strong> - <strong>Running</strong>: Executing
+instructions on the processor. - <strong>Ready</strong>: Ready to run,
+but not currently scheduled by the OS. - <strong>Blocked</strong>:
+Waiting for an event (e.g., I/O request completion). State transitions
+happen when the OS schedules (Ready → Running), deschedules (Running →
+Ready), or when a process initiates/completes blocking operations
+(Running → Blocked → Ready).</p>
+<blockquote>
+<p><strong>ASIDE</strong>: DATA STRUCTURE – THE PROCESS LIST The process
+list keeps track of all running programs. The individual structure that
+stores information about a process is often called a Process Control
+Block (PCB), a C structure containing register context, state, and other
+metadata.</p>
+</blockquote>
+<p><strong>Key Takeaways</strong>: - A process is a running program
+whose machine state includes memory, registers, and I/O context. - The
+OS virtualizes the CPU using low-level mechanisms (context switching)
+and high-level policies (scheduling). - Processes transition between
+Running, Ready, and Blocked states, managed by data structures like the
+Process Control Block (PCB).</p>
+<h1 id="interlude-process-api">5. Interlude: Process API</h1>
+<blockquote>
+<p><strong>CRUX</strong>: HOW TO CREATE AND CONTROL PROCESSES What
+interfaces should the OS present for process creation and control? How
+should these interfaces be designed to enable ease of use as well as
+utility?</p>
+</blockquote>
+<p>The UNIX API for creating and controlling processes relies on three
+primary system calls: <code>fork()</code>, <code>exec()</code>, and
+<code>wait()</code>.</p>
+<p><strong>The <code>fork()</code> System Call</strong>
+<code>fork()</code> creates a new child process that is an almost exact
+duplicate of the calling parent process. Both processes resume execution
+immediately after the <code>fork()</code> call. - Returns the child’s
+PID to the parent. - Returns <code>0</code> to the child. - Execution
+order is non-deterministic (depends on the CPU scheduler).</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> rc <span class="op">=</span> fork<span class="op">();</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>rc <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Child (pid:</span><span class="sc">%d</span><span class="st">)</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> getpid<span class="op">());</span> <span class="co">// → Child (pid:29147)</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Parent of </span><span class="sc">%d</span><span class="st"> (pid:</span><span class="sc">%d</span><span class="st">)</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> rc<span class="op">,</span> getpid<span class="op">());</span> <span class="co">// → Parent of 29147 (pid:29146)</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><strong>The <code>wait()</code> System Call</strong> A parent process
+uses <code>wait()</code> to delay its execution until a child finishes,
+making the execution sequence deterministic.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> rc <span class="op">=</span> fork<span class="op">();</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>rc <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Child</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span> <span class="co">// → Child</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    wait<span class="op">(</span>NULL<span class="op">);</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Parent</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span> <span class="co">// → Parent (always prints after Child)</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><strong>The <code>exec()</code> System Call</strong>
+<code>exec()</code> replaces the current process’s image (code, static
+data, heap, and stack) with a new program. It does not create a new
+process; it transforms the caller into the target program. A successful
+<code>exec()</code> never returns.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> <span class="op">*</span>myargs<span class="op">[</span><span class="dv">3</span><span class="op">];</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>myargs<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">=</span> strdup<span class="op">(</span><span class="st">&quot;wc&quot;</span><span class="op">);</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>myargs<span class="op">[</span><span class="dv">1</span><span class="op">]</span> <span class="op">=</span> strdup<span class="op">(</span><span class="st">&quot;p3.c&quot;</span><span class="op">);</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>myargs<span class="op">[</span><span class="dv">2</span><span class="op">]</span> <span class="op">=</span> NULL<span class="op">;</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>execvp<span class="op">(</span>myargs<span class="op">[</span><span class="dv">0</span><span class="op">],</span> myargs<span class="op">);</span> <span class="co">// → runs word count</span></span></code></pre></div>
+<p><strong>Why separate <code>fork()</code> and
+<code>exec()</code>?</strong> The separation of <code>fork()</code> and
+<code>exec()</code> enables the shell to alter the execution environment
+before the new program runs. This design pattern easily supports I/O
+redirection and piping. For example, to redirect output to a file, the
+shell forks, closes standard output in the child, opens the target file,
+and then calls <code>exec()</code>.</p>
+<blockquote>
+<p><strong>TIP</strong>: GETTING IT RIGHT (LAMPSON’S LAW) As Lampson
+states, “Get it right. Neither abstraction nor simplicity is a
+substitute for getting it right.” The combination of fork() and exec()
+are simple and immensely powerful. The UNIX designers simply got it
+right.</p>
+</blockquote>
+<p><strong>Other Parts of the API</strong> - <code>kill()</code>: Sends
+signals to a process (e.g., directives to go to sleep or die). -
+Administrative tools like <code>ps</code> (list running processes) and
+<code>top</code> (display resource usage) help monitor the system.</p>
+<p><strong>Key Takeaways</strong>: - <code>fork()</code> creates a
+duplicate process (returning 0 in the child, child PID in the parent),
+while <code>wait()</code> allows the parent to synchronize with the
+child’s completion. - <code>exec()</code> overwrites the current
+process’s memory space with a new executable program, without creating a
+new process. - The separation of <code>fork()</code> and
+<code>exec()</code> empowers the shell to implement features like I/O
+redirection and pipes seamlessly.</p>
+<hr />
+<h1 id="mechanism-limited-direct-execution">6. Mechanism: Limited Direct
+Execution</h1>
+<blockquote>
+<p><strong>CRUX</strong>: HOW TO EFFICIENTLY VIRTUALIZE THE CPU WITH
+CONTROL The OS must virtualize the CPU in an efficient manner, but while
+retaining control over the system. To do so, both hardware and operating
+systems support will be required. The OS will often use a judicious bit
+of hardware support in order to accomplish its work effectively.</p>
+</blockquote>
+<p>To virtualize the CPU efficiently while retaining control, the OS
+uses <strong>limited direct execution</strong>. The “direct execution”
+part means the OS runs programs natively on the hardware CPU. This
+ensures high performance but introduces challenges: how can the OS
+restrict what a program does, and how does it switch between
+processes?</p>
+<p><strong>Problem #1: Restricted Operations</strong> Direct execution
+is fast, but processes must be restricted from performing arbitrary I/O
+or accessing system resources.</p>
+<blockquote>
+<p><strong>CRUX</strong>: HOW TO PERFORM RESTRICTED OPERATIONS A process
+must be able to perform I/O and some other restricted operations, but
+without giving the process complete control over the system. How can the
+OS and hardware work together to do so?</p>
+</blockquote>
+<blockquote>
+<p><strong>TIP</strong>: USE PROTECTED CONTROL TRANSFER The hardware
+assists the OS by providing different modes of execution. In user mode,
+applications do not have full access to hardware resources. In kernel
+mode, the OS has access to the full resources of the machine. Special
+instructions to trap into the kernel and return-from-trap back to
+user-mode programs are also provided.</p>
+</blockquote>
+<p>The hardware provides two execution modes: <strong>user mode</strong>
+(restricted) and <strong>kernel mode</strong> (unrestricted, for the
+OS). If a user process tries to execute privileged instructions, the
+hardware raises an exception and the OS kills the process. When a user
+process needs to perform restricted operations (like reading a file), it
+executes a <strong>system call</strong> using a special
+<code>trap</code> instruction. This instruction jumps into the kernel,
+raises the privilege level to kernel mode, and saves the caller’s
+registers. Once the OS completes the request, it issues a
+<code>return-from-trap</code> instruction to resume the user process and
+lower the privilege level.</p>
+<p>To prevent processes from executing arbitrary kernel code, the OS
+sets up a <strong>trap table</strong> at boot time. The hardware
+remembers the locations of these trap handlers, ensuring system calls
+jump only to designated entry points.</p>
+<p><strong>ASIDE</strong>: Why System Calls Look Like Procedure Calls A
+C library wrapper function places system-call numbers and arguments in
+agreed-upon registers/stack locations, and then executes the
+<code>trap</code> instruction. This assembly code hides the low-level
+trap mechanics behind a standard procedure call.</p>
+<p><strong>Problem #2: Switching Between Processes</strong> If a process
+is running on the CPU, the OS is not. Thus, the OS needs a way to regain
+control to switch processes.</p>
+<blockquote>
+<p><strong>CRUX</strong>: HOW TO REGAIN CONTROL OF THE CPU How can the
+operating system regain control of the CPU so that it can switch between
+processes?</p>
+</blockquote>
+<p>Early cooperative approaches relied on processes frequently making
+system calls (like <code>yield</code>) or triggering illegal operation
+exceptions to hand control back to the OS.</p>
+<blockquote>
+<p><strong>CRUX</strong>: HOW TO GAIN CONTROL WITHOUT COOPERATION How
+can the OS gain control of the CPU even if processes are not being
+cooperative? What can the OS do to ensure a rogue process does not take
+over the machine?</p>
+</blockquote>
+<blockquote>
+<p><strong>TIP</strong>: DEALING WITH APPLICATION MISBEHAVIOR Operating
+systems deal with misbehaving processes by terminating the offender. One
+strike and you’re out.</p>
+</blockquote>
+<blockquote>
+<p><strong>TIP</strong>: USE THE TIMER INTERRUPT TO REGAIN CONTROL The
+addition of a timer interrupt gives the OS the ability to run again on a
+CPU even if processes act in a non-cooperative fashion.</p>
+</blockquote>
+<p>Modern systems use a hardware <strong>timer interrupt</strong>
+configured during boot. Every few milliseconds, the timer fires, halting
+the current process and transferring control to an OS interrupt handler.
+This allows the OS to run its scheduler and potentially switch
+processes.</p>
+<p><strong>Context Switching</strong> If the scheduler decides to
+switch, the OS executes a <strong>context switch</strong>. It saves the
+registers and stack pointer of the current process into its Process
+Control Block (PCB) and restores those of the next process.</p>
+<pre class="x86asm"><code>// xv6 Context Switch Code
+.globl swtch
+swtch:
+// Save old registers onto old stack
+movl 4(%esp), %eax 
+popl 0(%eax)       
+movl %esp, 4(%eax) 
+movl %ebx, 8(%eax) 
+...
+// Load new registers from new stack
+movl 4(%esp), %eax 
+movl 28(%eax), %ebp 
+...
+movl 4(%eax), %esp // Switch to new stack
+pushl 0(%eax)      // Setup return address
+ret                // Return into new context</code></pre>
+<p>Note the difference: a user-to-kernel switch (trap/interrupt) saves
+user state implicitly via hardware onto the kernel stack. A
+kernel-to-kernel switch (context switch) explicitly saves kernel state
+into the process structure via software.</p>
+<p><strong>Worried About Concurrency?</strong> If an interrupt occurs
+while handling a system call or another interrupt, the OS typically
+disables interrupts temporarily or uses locking schemes to protect
+concurrent access to internal structures.</p>
+<blockquote>
+<p><strong>TIP</strong>: REBOOT IS USEFUL Reboots move software back to
+a known state and reclaim stale resources. It is a time-tested approach
+to improving the behavior of a computer system.</p>
+</blockquote>
+<p><strong>Key Takeaways</strong>: - Limited Direct Execution allows
+processes to run fast natively, utilizing hardware-supported user/kernel
+modes and trap tables to restrict dangerous operations. - The OS regains
+CPU control automatically via hardware timer interrupts, preventing user
+processes from monopolizing the system. - A context switch involves
+saving the current process’s hardware state and restoring the next
+process’s state to seamlessly transition execution.</p>
+<h1 id="cpu-scheduling">7+8. CPU Scheduling</h1>
+<blockquote>
+<p><strong>CRUX</strong>: HOW TO DEVELOP SCHEDULING POLICY How should we
+develop a basic framework for thinking about scheduling policies? What
+are the key assumptions? What metrics are important? What basic
+approaches have been used in the earliest of computer systems?</p>
+</blockquote>
+<p>The scheduler dictates which ready process runs at any given time. We
+evaluate policies primarily on two metrics: 1. <strong>Turnaround
+Time</strong>: Completion time minus arrival time. A performance metric
+measuring total time spent in the system. 2. <strong>Response
+Time</strong>: First run time minus arrival time. An interactivity
+metric measuring the delay before a job first starts executing.</p>
+<p><strong>Basic Scheduling Policies</strong> - <strong>FIFO (First In,
+First Out) / FCFS</strong>: Simple but vulnerable to the <strong>convoy
+effect</strong>, where short jobs get stuck waiting behind heavy,
+long-running jobs, ruining turnaround time. - <strong>SJF (Shortest Job
+First)</strong>: Non-preemptive. Runs the shortest job first. Optimal
+for turnaround time <em>if</em> all jobs arrive simultaneously. -
+<strong>STCF (Shortest Time-to-Completion First)</strong>: Preemptive
+SJF. When a new job arrives, if its runtime is shorter than the
+remaining time of the current job, the OS preempts and runs the new job.
+Optimal for turnaround time, but terrible for response time. -
+<strong>Round Robin (RR)</strong>: Time-slicing. Runs a job for a set
+<strong>quantum</strong> (time slice) then switches to the next.
+Excellent for response time, but terrible for turnaround time.</p>
+<blockquote>
+<p><strong>TIP</strong>: THE PRINCIPLE OF SJF Shortest Job First
+represents a general scheduling principle applied when turnaround time
+matters, akin to “ten-items-or-less” lines in grocery stores.</p>
+</blockquote>
+<blockquote>
+<p><strong>TIP</strong>: AMORTIZATION CAN REDUCE COSTS When there is a
+fixed cost (like a context switch), performing it less frequently
+amortizes the overhead. Increasing time slice length reduces context
+switch overhead but impacts interactivity.</p>
+</blockquote>
+<p><strong>Incorporating I/O</strong> When a job requests I/O, it
+blocks. The CPU should immediately schedule another job. To maximize CPU
+and disk utilization, the scheduler treats I/O sub-jobs as independent
+CPU bursts, allowing overlap.</p>
+<blockquote>
+<p><strong>TIP</strong>: OVERLAP ENABLES HIGHER UTILIZATION Overlap
+operations (like disk I/O and CPU work) to maximize system utilization
+and efficiency.</p>
+</blockquote>
+<p><strong>The Multi-Level Feedback Queue (MLFQ)</strong>
+General-purpose OSes do not know job lengths in advance. MLFQ tries to
+optimize turnaround time (like SJF) while maintaining responsiveness
+(like RR) using historical behavior to predict the future.</p>
+<blockquote>
+<p><strong>CRUX</strong>: HOW TO SCHEDULE WITHOUT PERFECT KNOWLEDGE? How
+can we design a scheduler that both minimizes response time for
+interactive jobs while also minimizing turnaround time without a priori
+knowledge of job length?</p>
+</blockquote>
+<blockquote>
+<p><strong>TIP</strong>: LEARN FROM HISTORY MLFQ learns from the past to
+predict the future, a common pattern in OSes, exploiting predictable
+phases in job behavior.</p>
+</blockquote>
+<p>MLFQ consists of multiple distinct queues, each assigned a priority
+level. The precise rules are: - <strong>Rule 1</strong>: If Priority(A)
+&gt; Priority(B), A runs (B doesn’t). - <strong>Rule 2</strong>: If
+Priority(A) = Priority(B), A &amp; B run in RR. - <strong>Rule
+3</strong>: When a job enters the system, it is placed at the highest
+priority queue. - <strong>Rule 4</strong>: Once a job uses up its time
+allotment at a given level (regardless of how many times it has given up
+the CPU), its priority is reduced (moves down one queue). - <strong>Rule
+5</strong>: After some time period S, move all the jobs in the system to
+the topmost queue.</p>
+<p><strong>MLFQ Problems and Solutions</strong>: 1.
+<strong>Starvation</strong>: If there are too many interactive jobs,
+low-priority CPU-bound jobs will starve. - <em>Solution</em>:
+<strong>Priority Boost</strong> (Rule 5) guarantees CPU-bound jobs
+periodically execute and catches jobs transitioning to interactive
+phases. 2. <strong>Gaming the Scheduler</strong>: Sneaky processes could
+relinquish the CPU just before their time slice expires to avoid
+demotion. - <em>Solution</em>: <strong>Better Accounting</strong> (Rule
+4). The scheduler tracks total accumulated time at a level, demoting the
+job once its aggregate allotment is exhausted.</p>
+<blockquote>
+<p><strong>TIP</strong>: AVOID VOO-DOO CONSTANTS (OUSTERHOUT’S LAW)
+Avoiding arbitrary constants (like the boost period S) is ideal but
+difficult, often resulting in configuration defaults left to
+administrators.</p>
+</blockquote>
+<blockquote>
+<p><strong>TIP</strong>: USE ADVICE WHERE POSSIBLE OSes provide
+interfaces (like <code>nice</code>) allowing users to provide scheduling
+hints, since the OS rarely knows perfectly what is best.</p>
+</blockquote>
+<p><strong>Key Takeaways</strong>: - Turnaround time and response time
+are inherently conflicting metrics; optimizing one typically degrades
+the other. - To maximize resource utilization, schedulers must treat
+blocking I/O operations as independent scheduling opportunities,
+overlapping computation with waiting. - MLFQ optimizes both metrics
+without perfect knowledge by assuming jobs are interactive initially,
+then dynamically demoting them if they continuously consume CPU
+allotments, while periodically boosting all jobs to prevent
+starvation.</p>
+<hr />
+<h1 id="part-i-continued-memory-virtualization">PART I (continued):
+MEMORY VIRTUALIZATION</h1>
+<h1 id="the-abstraction-address-spaces">13. The Abstraction: Address
+Spaces</h1>
+<blockquote>
+<p><strong>CRUX</strong>: HOW TO VIRTUALIZE MEMORY How can the OS build
+this abstraction of a private, potentially large address space for
+multiple running processes (all sharing memory) on top of a single,
+physical memory?</p>
+</blockquote>
+<p>Early machines lacked a memory abstraction; the OS and one running
+program shared physical memory directly. The advent of multiprogramming
+and time-sharing required multiple processes to reside in memory
+concurrently, as swapping entire memory states to disk during context
+switches was prohibitively slow.</p>
+<p>This concurrency necessitates strict protection and isolation. The OS
+achieves this via the <strong>address space</strong>, an abstraction
+presenting a process with a private, contiguous memory region. An
+address space is laid out as follows: - <strong>Code</strong>: Static
+instructions, placed at the top. - <strong>Heap</strong>: Dynamically
+allocated data, grows downward. - <strong>Stack</strong>: Local
+variables and function calls, grows upward.</p>
+<p>The OS virtualizes memory by translating a process’s <strong>virtual
+addresses</strong> (what the program sees) into physical addresses
+(where data actually resides in RAM).</p>
+<blockquote>
+<p><strong>TIP</strong>: THE PRINCIPLE OF ISOLATION Isolation prevents
+entities from affecting each other upon failure. Memory isolation
+ensures processes cannot harm each other or the OS. Microkernels extend
+this by isolating OS components for greater reliability.</p>
+</blockquote>
+<p><strong>Key Takeaways</strong>: - Virtual memory provides each
+process with the illusion of a large, private, contiguous address space.
+- The OS virtualizes memory with three primary goals: transparency
+(invisible to programs), efficiency (fast translation, minimal
+overhead), and protection (process isolation). - Any address visible in
+a user-level program is a virtual address, secretly translated by the OS
+and hardware.</p>
+<h1 id="mechanism-address-translation">15. Mechanism: Address
+Translation</h1>
+<blockquote>
+<p><strong>CRUX</strong>: HOW TO EFFICIENTLY AND FLEXIBLY VIRTUALIZE
+MEMORY How can we build an efficient virtualization of memory? How do we
+provide the flexibility needed by applications? How do we maintain
+control over which memory locations an application can access, and thus
+ensure that application memory accesses are properly restricted? How do
+we do all of this efficiently?</p>
+</blockquote>
+<p>The OS relies on <strong>hardware-based address translation</strong>
+to intercept every memory access (instruction fetch, load, store) and
+translate the virtual address to a physical address.</p>
+<blockquote>
+<p><strong>TIP</strong>: INTERPOSITION IS POWERFUL Interposition
+transparently intercepts and manipulates interactions between
+components. In virtual memory, hardware interposes on memory accesses to
+perform address translation without altering the client program.</p>
+</blockquote>
+<p><strong>Dynamic Relocation (Base and Bounds)</strong> The
+<strong>Memory Management Unit (MMU)</strong> uses two hardware
+registers per CPU: - <strong>Base register</strong>: Determines the
+starting physical location.
+<code>Physical Address = Virtual Address + Base</code> - <strong>Bounds
+(Limit) register</strong>: Defines the size of the address space for
+protection. Any virtual address exceeding the bounds or falling below
+zero triggers a hardware exception.</p>
+<blockquote>
+<p><strong>TIP</strong>: HARDWARE-BASED DYNAMIC RELOCATION A base
+register transforms virtual addresses into physical addresses. A limit
+register restricts access to the confines of the address space.
+Together, they provide simple and efficient memory virtualization.</p>
+</blockquote>
+<p>The OS must manage memory by allocating/freeing contiguous physical
+space for processes, saving and restoring base/bounds pairs during
+context switches, and terminating processes that trigger out-of-bounds
+exceptions.</p>
+<p><strong>Key Takeaways</strong>: - Address translation uses hardware
+interposition to dynamically convert virtual addresses to physical
+addresses at runtime. - Base and bounds registers provide a simple, O(1)
+mechanism for dynamic relocation and protection. - The base/bounds
+approach wastes physical memory in the unused gap between the stack and
+heap, a problem known as internal fragmentation.</p>
+<h1 id="segmentation">16. Segmentation</h1>
+<blockquote>
+<p><strong>CRUX</strong>: HOW TO SUPPORT A LARGE ADDRESS SPACE How do we
+support a large address space with (potentially) a lot of free space
+between the stack and the heap? Note that in our examples, with tiny
+(pretend) address spaces, the waste doesn’t seem too bad. Imagine,
+however, a 32-bit address space (4 GB in size); a typical program will
+only use megabytes of memory, but still would demand that the entire
+address space be resident in memory.</p>
+</blockquote>
+<p>Base and bounds wastes the unused space between the stack and heap.
+<strong>Segmentation</strong> solves this by maintaining a separate base
+and bounds pair for each logical segment (code, heap, stack) of the
+address space. Segments can be placed independently in physical RAM,
+completely eliminating the wasted gap.</p>
+<p>Hardware identifies the active segment via: - <strong>Explicit
+approach</strong>: Top bits of the virtual address encode the segment
+number. - <strong>Implicit approach</strong>: The segment is deduced
+from how the address is generated (e.g., program counter implies code
+segment).</p>
+<p>Because the stack grows backward, the hardware uses a negative offset
+calculation. Segment registers also include protection bits
+(read/write/execute), allowing specific segments (like code) to be
+safely shared among multiple processes.</p>
+<blockquote>
+<p><strong>TIP</strong>: IF 1000 SOLUTIONS EXIST, NO GREAT ONE DOES The
+existence of many external fragmentation algorithms indicates no single
+“best” solution exists. The ultimate fix is avoiding variable-sized
+chunks entirely.</p>
+</blockquote>
+<p>Variable-sized segments inevitably create <strong>external
+fragmentation</strong>: physical memory becomes interspersed with free
+holes of various sizes, making it difficult to satisfy new segment
+allocations. Memory compaction is an expensive mitigation.</p>
+<p><strong>Key Takeaways</strong>: - Segmentation uses base and bounds
+pairs per logical segment to prevent wasting memory between the heap and
+stack. - Segmentation enables safe memory sharing across processes via
+segment-level protection bits. - Variable-sized segments fragment
+physical memory into irregular holes (external fragmentation), leading
+to the need for paging.</p>
+<h1 id="free-space-management">17. Free-Space Management</h1>
+<blockquote>
+<p><strong>CRUX</strong>: HOW TO MANAGE FREE SPACE How should free space
+be managed, when satisfying variable-sized requests? What strategies can
+be used to minimize fragmentation? What are the time and space overheads
+of alternate approaches?</p>
+</blockquote>
+<p>Variable-sized memory requests (e.g., <code>malloc()</code>) cause
+external fragmentation. The allocator manages available memory using a
+<strong>free list</strong>.</p>
+<p>Low-level mechanisms include: - <strong>Splitting</strong>: Dividing
+a large free chunk to satisfy a smaller request. -
+<strong>Coalescing</strong>: Merging adjacent free chunks when memory is
+freed. - <strong>Headers</strong>: Every allocated block includes a
+hidden header storing its size and a magic number for integrity.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">int</span> size<span class="op">;</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">int</span> magic<span class="op">;</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span> header_t<span class="op">;</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="co">// -&gt; Prepended to every allocated pointer to track true size</span></span></code></pre></div>
+<ul>
+<li><strong>Embedded Free List</strong>: Free list nodes are stored
+directly within the unallocated free memory chunks.</li>
+<li><strong>Heap Growth</strong>: When out of space, the allocator
+requests more memory from the OS via the <code>sbrk()</code>
+syscall.</li>
+</ul>
+<p><strong>Allocation Strategies</strong>: | Strategy | Mechanism |
+Tradeoffs | |—|—|—| | <strong>Best Fit</strong> | Search list, return
+smallest chunk that fits. | Reduces wasted space but incurs slow O(N)
+search. | | <strong>Worst Fit</strong> | Search list, return largest
+chunk. | Leaves large remainder chunks but fragments severely. | |
+<strong>First Fit</strong> | Return first fitting chunk. | Fast, but
+pollutes the start of the list with small chunks. | | <strong>Next
+Fit</strong> | First fit, but resumes search from last allocation. |
+Spreads fragmentation more evenly, avoids re-scanning. |</p>
+<p>Advanced approaches include <strong>segregated lists</strong> (slab
+allocators), which maintain separate free lists for commonly requested
+sizes, and the <strong>buddy system</strong>, which rounds requests up
+to powers of two to simplify splitting and rapid coalescing.</p>
+<p><strong>Key Takeaways</strong>: - Managing variable-sized allocations
+inherently risks external fragmentation. - Allocators rely on hidden
+headers to track allocated sizes and embedded structures to track free
+space. - Policies like First Fit or Best Fit balance search performance
+against fragmentation without solving the fundamental variable-size
+problem.</p>
+<hr />
+<h1 id="paging-introduction">18. Paging: Introduction</h1>
+<blockquote>
+<p><strong>CRUX: HOW TO VIRTUALIZE MEMORY WITHOUT SEGMENTS</strong> How
+can we virtualize memory in a way as to avoid the problems of
+segmentation? What are the basic techniques? How do we make those
+techniques work well?</p>
+</blockquote>
+<p><strong>Paging</strong> solves the external fragmentation problems of
+segmentation by dividing a process’s virtual address space into
+fixed-size units called <strong>pages</strong>. Correspondingly,
+physical memory is divided into fixed-size <strong>page frames</strong>.
+Any virtual page can be placed in any available physical frame,
+simplifying free-space management.</p>
+<p>Address translation uses a <strong>virtual address</strong> divided
+into two components: - <strong>Virtual Page Number (VPN)</strong>:
+Identifies the page. - <strong>Offset</strong>: Identifies the exact
+byte within that page.</p>
+<p>To locate where a virtual page resides in physical memory, the OS
+maintains a <strong>page table</strong> for each process. This table
+maps a VPN to a <strong>Physical Frame Number (PFN)</strong>. Address
+translation mechanics: 1. Extract VPN from the virtual address. 2. Index
+into the page table using the VPN. 3. Retrieve the PFN from the
+<strong>Page Table Entry (PTE)</strong>. 4. Concatenate the PFN with the
+original offset to form the physical address.</p>
+<p>A typical PTE contains: - <strong>Valid Bit</strong>: Indicates if
+the translation is legitimate (used for sparse address spaces). -
+<strong>Protection Bits</strong>: Control read/write/execute
+permissions. - <strong>Present Bit</strong>: Indicates if the page is in
+physical RAM or swapped to disk. - <strong>Dirty Bit</strong>: Indicates
+if the page has been modified. - <strong>Reference Bit</strong>: Tracks
+access for page replacement policies.</p>
+<p>Paging introduces two major issues: 1. <strong>Memory
+Overhead</strong>: Page tables can be massive. For a 32-bit address
+space with 4KB pages and 4-byte PTEs, a single page table requires 4MB
+of contiguous memory. 2. <strong>Performance Overhead</strong>: Every
+memory access (instruction fetch or data access) requires at least two
+physical memory accesses: one to read the PTE from the page table, and
+one to read the actual data.</p>
+<blockquote>
+<p><strong>ASIDE: DATA STRUCTURE – THE PAGE TABLE</strong> The page
+table is a critical per-process data structure mapping virtual to
+physical addresses. While simplest as a linear array, modern systems use
+more complex structures to optimize memory consumption.</p>
+</blockquote>
+<p><strong>Key Takeaways</strong>: - Paging divides both virtual and
+physical memory into fixed-size blocks, eliminating external
+fragmentation. - The page table is a per-process map translating Virtual
+Page Numbers (VPNs) to Physical Frame Numbers (PFNs). - Naive paging
+doubles memory access times and consumes massive amounts of physical
+memory for the tables themselves.</p>
+<h1 id="paging-faster-translations-tlbs">19. Paging: Faster Translations
+(TLBs)</h1>
+<blockquote>
+<p><strong>CRUX: HOW TO SPEED UP ADDRESS TRANSLATION</strong> How can we
+speed up address translation, and generally avoid the extra memory
+reference that paging seems to require? What hardware support is
+required? What OS involvement is needed?</p>
+</blockquote>
+<p>To mitigate the performance overhead of paging, the memory management
+unit (MMU) employs a hardware cache called the
+<strong>Translation-Lookaside Buffer (TLB)</strong>. The TLB caches
+active virtual-to-physical address translations.</p>
+<p>On a memory reference: 1. Hardware extracts the VPN. 2. Hardware
+checks the TLB for the VPN. - <strong>TLB Hit</strong>: The PFN is
+retrieved directly from the TLB, requiring only one memory access. -
+<strong>TLB Miss</strong>: The hardware (or OS) walks the page table,
+fetches the PTE, inserts it into the TLB, and retries the
+instruction.</p>
+<p>The TLB leverages <strong>spatial locality</strong> (accessing
+elements near one another) and <strong>temporal locality</strong>
+(re-accessing the same element). Successive accesses to data residing on
+the same page will yield TLB hits.</p>
+<blockquote>
+<p><strong>TIP: USE CACHING WHEN POSSIBLE</strong> Caching takes
+advantage of locality to speed up operations. The TLB is just one
+example of hardware caching, providing fast access to frequently used
+address translations.</p>
+</blockquote>
+<p>Handling TLB misses divides architectures: - <strong>CISC
+(Hardware-managed)</strong>: The CPU knows the page table location and
+format (via a register like <code>CR3</code> on x86) and handles the
+page table walk purely in hardware. - <strong>RISC
+(Software-managed)</strong>: The hardware raises an exception on a miss,
+trapping to the OS. The OS looks up the translation and updates the TLB
+via privileged instructions.</p>
+<blockquote>
+<p><strong>CRUX: HOW TO MANAGE TLB CONTENTS ON A CONTEXT SWITCH</strong>
+When context-switching between processes, the translations in the TLB
+for the last process are not meaningful to the about-to-be-run process.
+What should the hardware or OS do in order to solve this problem?</p>
+</blockquote>
+<p>Because a TLB caches VPN-to-PFN mappings that are specific to a
+single process, the TLB must be managed correctly during context
+switches. Solutions: 1. <strong>Flush the TLB</strong>: Empty all
+entries. This guarantees correctness but incurs a high miss rate penalty
+when resuming a process. 2. <strong>Address Space Identifier
+(ASID)</strong>: Add an ASID field to the TLB (similar to a PID). The
+hardware checks both the VPN and the ASID on lookups, allowing multiple
+processes to share the TLB safely.</p>
+<blockquote>
+<p><strong>CRUX: HOW TO DESIGN TLB REPLACEMENT POLICY</strong> Which TLB
+entry should be replaced when we add a new TLB entry? The goal, of
+course, being to minimize the miss rate (or increase hit rate) and thus
+improve performance.</p>
+</blockquote>
+<p>When the TLB is full, inserting a new entry requires evicting an old
+one. Common replacement policies include <strong>Least Recently Used
+(LRU)</strong> and <strong>Random</strong>. Random often works
+adequately and avoids worst-case behaviors seen in LRU when iterating
+over arrays slightly larger than the cache.</p>
+<blockquote>
+<p><strong>TIP: RAM ISN’T ALWAYS RAM (CULLER’S LAW)</strong> TLB miss
+handling makes memory access times variable. A hit takes a single cycle,
+while a miss can cost tens to hundreds of cycles, fundamentally changing
+performance characteristics.</p>
+</blockquote>
+<p><strong>Key Takeaways</strong>: - The TLB is a hardware cache within
+the MMU that stores recent VPN-to-PFN translations to eliminate page
+table lookups. - Context switches require either flushing the TLB
+entirely or using ASIDs to distinguish which process owns which
+translation. - High TLB hit rates rely heavily on the spatial and
+temporal locality of process memory accesses.</p>
+<h1 id="paging-smaller-tables">20. Paging: Smaller Tables</h1>
+<blockquote>
+<p><strong>CRUX: HOW TO MAKE PAGE TABLES SMALLER?</strong> Simple
+array-based page tables (usually called linear page tables) are too big,
+taking up far too much memory on typical systems. How can we make page
+tables smaller? What are the key ideas? What inefficiencies arise as a
+result of these new data structures?</p>
+</blockquote>
+<p>Linear page tables consume significant memory because they require an
+entry for every possible virtual page, even if the page is invalid. To
+compress page table size, several mechanisms are utilized.</p>
+<p><strong>Bigger Pages</strong>: Increasing page size (e.g., from 4KB
+to 16KB) proportionally reduces the number of VPNs, thus reducing the
+page table size. However, this exacerbates <strong>internal
+fragmentation</strong>, as processes waste memory inside heavily
+underutilized pages.</p>
+<p><strong>Paging and Segments (Hybrid)</strong>: Instead of one large
+page table for the entire address space, maintain separate page tables
+for each logical segment (Code, Heap, Stack). A base register points to
+the start of the segment’s page table, and a bounds register limits its
+size. This eliminates page table overhead for the unallocated regions
+between heap and stack but re-introduces external fragmentation for the
+page tables themselves.</p>
+<blockquote>
+<p><strong>TIP: USE HYBRIDS</strong> When two distinct strategies each
+have fundamental flaws, merging them can often produce a hybrid approach
+that harnesses the strengths of both while minimizing their
+weaknesses.</p>
+</blockquote>
+<p><strong>Multi-Level Page Tables</strong>: This is the most common
+modern solution. A linear page table is chopped into page-sized units.
+If an entire page of PTEs is invalid, the page table page is not
+allocated. 1. The <strong>Page Directory</strong> tracks whether a page
+of the page table is valid. 2. A <strong>Page Directory Entry
+(PDE)</strong> contains a valid bit and a PFN pointing to the page of
+the page table. 3. If the PDE is valid, the corresponding page of PTEs
+is fetched to find the final translation.</p>
+<p>Address breakdown for a 2-level table: - <strong>Page Directory Index
+(PDI)</strong> - <strong>Page Table Index (PTI)</strong> -
+<strong>Offset</strong></p>
+<blockquote>
+<p><strong>TIP: UNDERSTAND TIME-SPACE TRADE-OFFS</strong> Multi-level
+page tables save massive amounts of space by supporting sparse
+allocations. However, they cost time: a TLB miss requires multiple
+memory lookups (one for the directory, one for the PTE).</p>
+</blockquote>
+<p>For 64-bit address spaces, the multi-level tree must be deeper (e.g.,
+4 or 5 levels) to ensure each directory/table page fits within a
+standard 4KB physical page.</p>
+<p><strong>Inverted Page Tables</strong>: Instead of having a page table
+per process, maintain a single global table with one entry per physical
+frame. Each entry specifies which process (ASID) and VPN currently
+occupies the frame. Lookups require hashing the VPN to find the matching
+frame.</p>
+<blockquote>
+<p><strong>TIP: BE WARY OF COMPLEXITY</strong> While multi-level tables
+and inverted tables save space, their complexity is non-trivial. Always
+evaluate if the added structural complexity is worth the memory
+saved.</p>
+</blockquote>
+<p><strong>Key Takeaways</strong>: - Larger pages reduce table size but
+cause internal fragmentation. - Multi-level page tables organize
+translations into a tree, strictly allocating memory only for valid
+address space regions. - Multi-level tables represent a fundamental
+time-space trade-off: they vastly shrink memory consumption at the cost
+of additional memory lookups upon a TLB miss.</p>
+<h1 id="virtual-memory-swapping-page-replacement">21. Virtual Memory:
+Swapping &amp; Page Replacement</h1>
+<blockquote>
+<p><strong>CRUX: HOW TO GO BEYOND PHYSICAL MEMORY</strong> How can the
+OS make use of a larger, slower device to transparently provide the
+illusion of a large virtual address space?</p>
+</blockquote>
+<p>To support address spaces larger than available physical RAM, the OS
+utilizes a slower storage device (hard disk or SSD) as a <strong>swap
+space</strong>. Pages are moved back and forth between memory and the
+swap space.</p>
+<p>The OS reserves a portion of the disk for swap and tracks the disk
+address of every swapped-out page. A <strong>present bit</strong> in the
+PTE indicates if the page is currently in physical memory
+(<code>1</code>) or on disk (<code>0</code>).</p>
+<p>If a process accesses a page where the present bit is <code>0</code>,
+a <strong>page fault</strong> occurs. <strong>Page Fault Handler
+Mechanics</strong>: 1. The hardware traps to the OS. 2. The OS looks up
+the swap address of the missing page. 3. The OS finds a free physical
+frame (if memory is full, it executes the page replacement policy to
+evict a page). 4. The OS issues an I/O request to read the page from
+disk into the frame. 5. The PTE is updated (PFN is set, present bit is
+set to <code>1</code>). 6. The faulting instruction is restarted.</p>
+<blockquote>
+<p><strong>TIP: DO WORK IN THE BACKGROUND</strong> The OS doesn’t wait
+until memory is entirely full to free pages. A background thread (e.g.,
+<code>kswapd</code>) actively sweeps pages to disk when free memory
+drops below a low watermark, ensuring free frames are ready for upcoming
+page faults.</p>
+</blockquote>
+<blockquote>
+<p><strong>CRUX: HOW TO DECIDE WHICH PAGE TO EVICT</strong> How can the
+OS decide which page (or pages) to evict from memory? This decision is
+made by the replacement policy of the system, which usually follows some
+general principles (discussed below) but also includes certain tweaks to
+avoid corner-case behaviors.</p>
+</blockquote>
+<p>The OS must decide which page to evict using a <strong>Page
+Replacement Policy</strong>. The goal is to minimize the page fault
+rate.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Policy</th>
+<th style="text-align: left;">Mechanism</th>
+<th style="text-align: left;">Characteristics</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><strong>Optimal
+(MIN/Belady’s)</strong></td>
+<td style="text-align: left;">Evicts the page that will be accessed
+furthest in the future.</td>
+<td style="text-align: left;">Impossible to implement. Serves only as a
+theoretical benchmark.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>FIFO</strong></td>
+<td style="text-align: left;">Evicts the oldest page brought into
+memory.</td>
+<td style="text-align: left;">Simple to implement. Subject to
+<strong>Belady’s Anomaly</strong> (increasing physical frames can
+increase page faults).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>Random</strong></td>
+<td style="text-align: left;">Picks a random page to evict.</td>
+<td style="text-align: left;">Avoids corner cases, but ignores temporal
+locality entirely.</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><strong>LRU</strong></td>
+<td style="text-align: left;">Evicts the Least Recently Used page.</td>
+<td style="text-align: left;">Near-optimal. Extremely expensive to
+implement perfectly (requires tracking time on every single memory
+access).</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;"><strong>CLOCK (Approximating
+LRU)</strong></td>
+<td style="text-align: left;">Scans a circular list of pages checking
+the reference bit.</td>
+<td style="text-align: left;">Efficient hardware/software hybrid. If
+ref=1, sets ref=0 and advances. If ref=0, evicts page.</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>TIP: COMPARING AGAINST OPTIMAL IS USEFUL</strong> Even if a
+policy cannot be implemented, calculating its behavior on traces
+provides an upper bound on how well any practical algorithm could
+possibly perform.</p>
+</blockquote>
+<p><strong>Dirty vs. Clean Pages</strong>: Evicting a
+<strong>dirty</strong> page (modified since loaded) is expensive because
+it must be written to disk. Evicting a clean page is virtually free
+because its disk copy is already up to date. The CLOCK algorithm is
+often modified to prefer evicting clean pages over dirty ones.</p>
+<blockquote>
+<p><strong>CRUX: HOW TO AVOID THE CURSE OF GENERALITY</strong> Operating
+systems often have a problem known as “the curse of generality”, where
+they are tasked with general support for a broad class of applications
+and systems. The fundamental result of the curse is that the OS is not
+likely to support any one installation very well. In the case of VMS,
+the curse was very real, as the VAX-11 architecture was realized in a
+number of different implementations. Thus, how can an OS be built so as
+to run effectively on a wide range of systems?</p>
+</blockquote>
+<p>To overcome the curse of generality, modern OSes implement
+optimizations like <strong>Prefetching</strong> (guessing which pages
+will be needed next and fetching them in advance) and
+<strong>Clustering</strong> (batching multiple page writes to disk
+simultaneously for throughput).</p>
+<p>If the active working set of processes exceeds physical memory, the
+system enters a state of <strong>thrashing</strong>, spending all its
+time paging rather than executing instructions. The OS mitigates this by
+killing memory-hungry processes (via the Out-of-Memory killer) or
+pausing execution of certain processes.</p>
+<p><strong>Key Takeaways</strong>: - The present bit flags whether a
+virtual page resides in RAM; accessing a swapped page triggers a page
+fault handled by the OS. - The CLOCK algorithm efficiently approximates
+LRU by using a hardware-set reference bit to find unaccessed pages. -
+Systems must balance eviction costs by preferring clean pages,
+clustering I/O, and preventing thrashing when working sets exceed
+RAM.</p>
+<hr />
+<h1 id="part-ii-concurrency">PART II: CONCURRENCY</h1>
+<h1 id="concurrency-an-introduction">26. Concurrency: An
+Introduction</h1>
+<blockquote>
+<p><strong>CRUX</strong>: H OW T O P ROVIDE S UPPORT F OR S
+YNCHRONIZATION What support do we need from the hardware in order to
+build useful synchronization primitives? What support do we need from
+the OS? How can we build these primitives correctly and efficiently? How
+can programs use them to get the desired results?</p>
+</blockquote>
+<p>A <strong>thread</strong> is a new abstraction for a single running
+process. It is similar to a separate process but shares the same address
+space (code, heap, and global variables) with other threads. Each thread
+has its own: - Program Counter (PC) - Set of registers for computation -
+Stack (thread-local storage)</p>
+<p>Because threads share an address space, context switching between
+threads does not require changing the page table, only saving/restoring
+register state to a <strong>Thread Control Block (TCB)</strong>.</p>
+<p><strong>Non-determinism and Shared Data:</strong> Thread scheduling
+is non-deterministic. An OS can interrupt a thread at any point. When
+multiple threads access shared data, a <strong>race condition</strong>
+can occur, leading to indeterminate results. For example,
+<code>counter++</code> requires three instructions:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>mov <span class="bn">0x8049a1c</span><span class="op">,</span> <span class="op">%</span>eax <span class="co">// → Load shared variable</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>add $<span class="bn">0x1</span><span class="op">,</span> <span class="op">%</span>eax      <span class="co">// → Increment register</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>mov <span class="op">%</span>eax<span class="op">,</span> <span class="bn">0x8049a1c</span> <span class="co">// → Store back to memory</span></span></code></pre></div>
+<p>If an interrupt occurs between the load and store, another thread can
+overwrite the shared variable, causing a lost update.</p>
+<p>To solve this, we need <strong>atomicity</strong>—the guarantee that
+a sequence of instructions will run uninterrupted. A <strong>critical
+section</strong> is a piece of code that accesses a shared resource and
+must not be concurrently executed by multiple threads. We want
+<strong>mutual exclusion</strong> to ensure only one thread enters a
+critical section at a time. Furthermore, threads often need to wait for
+others to complete tasks, requiring condition variables.</p>
+<blockquote>
+<p><strong>TIP</strong>: K NOW A ND U SE Y OUR T OOLS — Learn tools like
+disassemblers (objdump), debuggers (gdb), and memory profilers
+(valgrind) to inspect low-level execution and debug concurrency.</p>
+<p><strong>TIP</strong>: U SE ATOMIC O PERATIONS — Atomicity (“all or
+nothing” execution) prevents visible in-between states, making it
+fundamental for concurrent code, file systems, and databases.</p>
+<p><strong>TIP</strong>: T HINK A BOUT C ONCURRENCY A S M ALICIOUS S
+CHEDULER — Pretend a malicious scheduler interrupts threads at the exact
+worst times. If an untimely interrupt can break your logic, it is
+flawed.</p>
+</blockquote>
+<p><strong>Key Takeaways</strong>: - Threads share an address space
+(code, heap, globals) but have independent stacks and registers. -
+Non-deterministic scheduling leads to race conditions when threads
+concurrently access shared variables. - Synchronization primitives are
+needed to guarantee atomicity and mutual exclusion in critical
+sections.</p>
+<hr />
+<h1 id="interlude-thread-api">27. Interlude: Thread API</h1>
+<blockquote>
+<p><strong>CRUX</strong>: H OW T O C REATE A ND C ONTROL T HREADS What
+interfaces should the OS present for thread creation and control? How
+should these interfaces be designed to enable ease of use as well as
+utility?</p>
+</blockquote>
+<p>The POSIX thread (pthread) library provides the core API for
+threading.</p>
+<p><strong>Thread Creation and Joining:</strong></p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>pthread_t t<span class="op">;</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co">// → Create thread running func(arg)</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>pthread_create<span class="op">(&amp;</span>t<span class="op">,</span> NULL<span class="op">,</span> func<span class="op">,</span> arg<span class="op">);</span> </span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="co">// → Wait for thread &#39;t&#39; to finish</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>pthread_join<span class="op">(</span>t<span class="op">,</span> NULL<span class="op">);</span> </span></code></pre></div>
+<p><strong>Locks (Mutexes):</strong> To protect critical sections, use
+mutexes to ensure mutual exclusion:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>pthread_mutex_t m <span class="op">=</span> PTHREAD_MUTEX_INITIALIZER<span class="op">;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>pthread_mutex_lock<span class="op">(&amp;</span>m<span class="op">);</span>   <span class="co">// → Acquire lock</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="co">// ... critical section ...</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>pthread_mutex_unlock<span class="op">(&amp;</span>m<span class="op">);</span> <span class="co">// → Release lock</span></span></code></pre></div>
+<p><strong>Condition Variables:</strong> Used when threads need to wait
+for a specific condition.</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>pthread_cond_t c <span class="op">=</span> PTHREAD_COND_INITIALIZER<span class="op">;</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>pthread_cond_wait<span class="op">(&amp;</span>c<span class="op">,</span> <span class="op">&amp;</span>m<span class="op">);</span>   <span class="co">// → Atomically release lock &#39;m&#39; and sleep. Reacquires on wake.</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>pthread_cond_signal<span class="op">(&amp;</span>c<span class="op">);</span>     <span class="co">// → Wake a sleeping thread</span></span></code></pre></div>
+<p><em>Rule</em>: Always use a <code>while</code> loop when checking the
+condition before calling <code>wait()</code>, as spurious wakeups can
+occur and state may change before the thread resumes.</p>
+<blockquote>
+<p><strong>TIP</strong>: L ESS C ODE I S B ETTER C ODE (L AUER ’ S L AW
+) — Short, concise code is always preferred; it is easier to understand,
+maintain, and has fewer bugs.</p>
+</blockquote>
+<p><strong>Key Takeaways</strong>: - Use <code>pthread_create</code> to
+spawn threads and <code>pthread_join</code> to wait for their
+completion. - Protect shared data and critical sections with
+<code>pthread_mutex_lock</code> and <code>pthread_mutex_unlock</code>. -
+Use <code>pthread_cond_wait</code> and <code>pthread_cond_signal</code>
+with a <code>while</code> loop to safely pause execution until a
+condition is met.</p>
+<hr />
+<h1 id="locks">28. Locks</h1>
+<blockquote>
+<p><strong>CRUX</strong>: H OW T O B UILD A L OCK How can we build an
+efficient lock? Efficient locks provided mutual exclusion at low cost,
+and also might attain a few other properties we discuss below. What
+hardware support is needed? What OS support?</p>
+</blockquote>
+<p>A <strong>lock</strong> provides mutual exclusion. By calling
+<code>acquire()</code>, a thread gains exclusive access to a critical
+section; other threads calling <code>acquire()</code> are blocked. Locks
+are evaluated on: 1. <strong>Correctness</strong>: Does it provide
+mutual exclusion? 2. <strong>Fairness</strong>: Do all waiting threads
+get a fair chance (no starvation)? 3. <strong>Performance</strong>: Is
+the overhead low under both low and high contention?</p>
+<p><strong>Naive Approaches:</strong> - <strong>Disable
+Interrupts</strong>: Works only on uniprocessors, dangerous (OS loses
+control if a thread loops forever), and slow. - <strong>Simple Flag
+Variable</strong>: Thread checks <code>if (flag == 0)</code>, then sets
+<code>flag = 1</code>. Fails without hardware support; a context switch
+between checking and setting causes two threads to acquire the lock.</p>
+<p><strong>Hardware Support for Locks:</strong> - <strong>Test-and-Set
+(Atomic Exchange)</strong>: Atomically reads the old value, writes 1,
+and returns the old value. Enables building a <strong>spinlock</strong>.
+- <strong>Compare-and-Swap (CAS)</strong>:
+<code>if (*ptr == expected) { *ptr = new; return old; }</code>. Powerful
+enough to enable lock-free data structures. -
+<strong>Fetch-and-Add</strong>: Atomically increments a value. Enables
+<strong>ticket locks</strong>, which guarantee fairness by assigning
+sequential tickets to waiting threads.</p>
+<blockquote>
+<p><strong>CRUX</strong>: H OW T O AVOID S PINNING How can we develop a
+lock that doesn’t needlessly waste time spinning on the CPU?</p>
+</blockquote>
+<p>Spinlocks waste CPU cycles if a thread spins while the lock holder is
+descheduled. <strong>Alternatives to Spinning:</strong> -
+<strong>Yielding</strong>: A spinning thread calls <code>yield()</code>
+to give up the CPU. Better, but still inefficient with many waiting
+threads. - <strong>Queues (park/unpark)</strong>: The OS manages a queue
+of waiting threads. Threads that fail to acquire the lock put themselves
+to sleep (<code>park()</code>). The lock holder wakes them upon release
+(<code>unpark()</code>). This prevents starvation and eliminates
+wasteful spinning (e.g., Linux <code>futex</code>). - <strong>Two-Phase
+Lock</strong>: Spin briefly (in case the lock is released quickly), then
+yield or sleep if the lock is still held.</p>
+<blockquote>
+<p><strong>TIP</strong>: M ORE C ONCURRENCY I SN ’ T N ECESSARILY FASTER
+— Simple schemes with low overhead often outperform highly concurrent
+but complex approaches. Measure to be sure.</p>
+<p><strong>TIP</strong>: B E WARY O F L OCKS AND C ONTROL F LOW — Beware
+of function returns or errors while holding a lock. Structure code to
+cleanly release locks on all control paths.</p>
+</blockquote>
+<p><strong>Key Takeaways</strong>: - Locks require hardware atomicity
+primitives (Test-and-Set, Compare-and-Swap) to prevent race conditions
+during acquisition. - Pure spinlocks waste CPU cycles; they are only
+acceptable for very short critical sections on multiprocessors. -
+Efficient locks utilize OS support (queues, yielding, sleeping) to block
+waiting threads instead of spinning endlessly.</p>
+<hr />
+<h1 id="lock-based-concurrent-data-structures">29. Lock-based Concurrent
+Data Structures</h1>
+<blockquote>
+<p><strong>CRUX</strong>: H OW T O A DD L OCKS T O D ATA S TRUCTURES
+When given a particular data structure, how should we add locks to it,
+in order to make it work correctly? Further, how do we add locks such
+that the data structure yields high performance, enabling many threads
+to access the structure at once, i.e., concurrently?</p>
+</blockquote>
+<p>Adding a single big lock to a data structure guarantees correctness
+but limits scalability. High-performance concurrent data structures
+balance lock granularity to minimize contention.</p>
+<ul>
+<li><strong>Concurrent Counter</strong>: A simple lock around an
+increment operation limits throughput. A <strong>sloppy counter</strong>
+uses a per-CPU local counter protected by local locks, which
+periodically transfers its value to a global counter. This scales
+perfectly across cores.</li>
+<li><strong>Concurrent Linked List</strong>: <strong>Hand-over-hand
+locking</strong> (locking each node individually as you traverse)
+increases concurrency but rarely outperforms a single lock due to the
+massive overhead of acquiring and releasing locks for every node.</li>
+<li><strong>Concurrent Queue</strong>: The <strong>Michael-Scott
+queue</strong> improves concurrency by using separate locks for the head
+and the tail, allowing concurrent enqueue and dequeue operations.</li>
+<li><strong>Concurrent Hash Table</strong>: Using a single global lock
+is slow. Using <strong>per-bucket locks</strong> drastically reduces
+contention and yields excellent scalability, as threads accessing
+different buckets do not block each other.</li>
+</ul>
+<blockquote>
+<p><strong>TIP</strong>: AVOID P REMATURE O PTIMIZATION (K NUTH ’ S L AW
+) — Start with a single big lock to ensure correctness. Only add
+complex, fine-grained locking if performance measurements require
+it.</p>
+</blockquote>
+<p><strong>Key Takeaways</strong>: - Coarse-grained locks are simple but
+cause bottlenecks; fine-grained locks improve concurrency but increase
+locking overhead. - Sloppy counters and per-bucket locking in hash
+tables are highly scalable patterns for concurrent updates. - Measure
+performance before implementing complex locking schemes, as simpler
+locks often perform better.</p>
+<hr />
+<h1 id="condition-variables">30. Condition Variables</h1>
+<blockquote>
+<p><strong>CRUX</strong>: H OW T O WAIT F OR A C ONDITION In
+multi-threaded programs, it is often useful for a thread to wait for
+some condition to become true before proceeding. The simple approach, of
+just spinning until the condition becomes true, is grossly inefficient
+and wastes CPU cycles, and in some cases, can be incorrect. Thus, how
+should a thread wait for a condition?</p>
+</blockquote>
+<p>A <strong>condition variable</strong> is an explicit queue that
+threads can place themselves on when some state of execution is not as
+desired. It is always used in conjunction with a mutex lock.</p>
+<ul>
+<li><code>wait(cond_t *c, mutex_t *m)</code>: Atomically releases the
+lock and puts the calling thread to sleep. When awakened, it must
+re-acquire the lock before returning.</li>
+<li><code>signal(cond_t *c)</code>: Wakes up one sleeping thread waiting
+on the condition.</li>
+</ul>
+<p><strong>The Producer/Consumer (Bounded Buffer) Problem:</strong>
+Producers generate items; consumers grab them. We need to prevent
+producers from adding to a full buffer and consumers from reading an
+empty one.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co">// → Producer</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="op">(</span>count <span class="op">==</span> MAX<span class="op">)</span> </span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    wait<span class="op">(&amp;</span>notfull<span class="op">,</span> <span class="op">&amp;</span>mutex<span class="op">);</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>buffer<span class="op">[</span>fill_ptr<span class="op">]</span> <span class="op">=</span> item<span class="op">;</span> </span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>count<span class="op">++;</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>signal<span class="op">(&amp;</span>notempty<span class="op">);</span> </span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="co">// → Consumer</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="op">(</span>count <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> </span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>    wait<span class="op">(&amp;</span>notempty<span class="op">,</span> <span class="op">&amp;</span>mutex<span class="op">);</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>item <span class="op">=</span> buffer<span class="op">[</span>use_ptr<span class="op">];</span> </span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>count<span class="op">--;</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>signal<span class="op">(&amp;</span>notfull<span class="op">);</span></span></code></pre></div>
+<p>Crucially, use <strong>separate</strong> condition variables for
+<code>notfull</code> and <code>notempty</code>. Using a single condition
+variable can cause a producer to wake another producer (instead of a
+consumer), leading to all threads sleeping forever.</p>
+<p><strong>Covering Conditions:</strong> When unsure which specific
+thread to wake, use <code>broadcast()</code> to wake all waiting
+threads. It has higher overhead but guarantees correctness.</p>
+<blockquote>
+<p><strong>TIP</strong>: A LWAYS H OLD T HE L OCK W HILE S IGNALING —
+For simplicity and correctness, always hold the mutex lock when calling
+signal or wait.</p>
+<p><strong>TIP</strong>: U SE W HILE (N OT I F ) F OR C ONDITIONS —
+Always use <code>while</code> instead of <code>if</code> for conditions.
+Spurious wakeups and Mesa semantics (where another thread sneaks in and
+changes state before the awakened thread runs) mean conditions must be
+re-checked.</p>
+</blockquote>
+<p><strong>Key Takeaways</strong>: - Condition variables allow threads
+to sleep efficiently until a specific program state is reached. - Always
+check the condition in a <code>while</code> loop to protect against
+spurious wakeups and state modifications. - Multi-state synchronization
+(like Producer/Consumer) often requires multiple distinct condition
+variables to prevent deadlocks.</p>
+<hr />
+<h1 id="semaphores">31. Semaphores</h1>
+<blockquote>
+<p><strong>CRUX</strong>: H OW T O U SE S EMAPHORES How can we use
+semaphores instead of locks and condition variables? What is the
+definition of a semaphore? What is a binary semaphore? Is it
+straightforward to build a semaphore out of locks and condition
+variables? What about building locks and condition variables out of
+semaphores?</p>
+</blockquote>
+<p>A <strong>semaphore</strong> is an integer object manipulated by two
+operations: - <code>sem_wait(s)</code>: Decrements the value. If the
+value becomes negative, the thread sleeps. - <code>sem_post(s)</code>:
+Increments the value. If there are sleeping threads, wakes one up.</p>
+<p><strong>Binary Semaphores (Locks):</strong> Initialize a semaphore to
+<code>1</code>. It functions exactly like a mutex lock.</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>sem_wait<span class="op">(&amp;</span>m<span class="op">);</span> <span class="co">// → Lock</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="co">// critical section</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>sem_post<span class="op">(&amp;</span>m<span class="op">);</span> <span class="co">// → Unlock</span></span></code></pre></div>
+<p><strong>Semaphores for Ordering (Condition Variables):</strong>
+Initialize a semaphore to <code>0</code>. A parent thread calls
+<code>wait()</code>, and a child thread calls <code>post()</code>. The
+parent will block until the child signals it has finished.</p>
+<p><strong>Producer/Consumer with Semaphores:</strong> Requires three
+semaphores: - <code>empty</code> (initialized to MAX): Producers wait on
+<code>empty</code>, post to <code>full</code>. - <code>full</code>
+(initialized to 0): Consumers wait on <code>full</code>, post to
+<code>empty</code>. - <code>mutex</code> (initialized to 1): Protects
+buffer modifications. <em>Order matters:</em> A thread must acquire the
+<code>mutex</code> <strong>after</strong> waiting on <code>empty</code>
+or <code>full</code> to avoid deadlocking.</p>
+<p><strong>Reader-Writer Locks:</strong> Allows multiple concurrent
+readers, but only one exclusive writer. The first reader acquires the
+write lock; the last reader releases it. Can cause writers to starve if
+readers continuously arrive.</p>
+<p><strong>The Dining Philosophers:</strong> Five philosophers sitting
+around a table, needing two forks to eat. If everyone grabs their left
+fork, deadlock occurs. Solution: Break the symmetry (e.g., make one
+philosopher grab the right fork first).</p>
+<blockquote>
+<p><strong>TIP</strong>: S IMPLE A ND D UMB C AN B E B ETTER (H ILL’ S L
+AW ) — A simple lock often outperforms complex structures like
+reader-writer locks due to low overhead. Try simple approaches
+first.</p>
+<p><strong>TIP</strong>: B E C AREFUL W ITH G ENERALIZATION — While
+semaphores generalize locks and condition variables, building condition
+variables out of semaphores is notoriously difficult and
+error-prone.</p>
+</blockquote>
+<p><strong>Key Takeaways</strong>: - Semaphores are versatile primitives
+that can act as both mutual exclusion locks (binary semaphores) and
+ordering mechanisms. - Semaphore initial values dictate their behavior:
+1 for locks, 0 for ordering, N for bounded buffers. - Lock ordering is
+critical; acquiring a mutex before waiting on a bounded resource
+semaphore causes deadlock.</p>
+<hr />
+<h1 id="common-concurrency-problems">32. Common Concurrency
+Problems</h1>
+<blockquote>
+<p><strong>CRUX</strong>: H OW T O H ANDLE C OMMON C ONCURRENCY B UGS
+Concurrency bugs tend to come in a variety of common patterns. Knowing
+which ones to look out for is the first step to writing more robust,
+correct concurrent code.</p>
+</blockquote>
+<p>Most concurrency bugs are <strong>non-deadlock</strong> bugs: -
+<strong>Atomicity Violation</strong>: Assuming code runs atomically when
+it is unprotected. (Fix: add locks). - <strong>Order Violation</strong>:
+Assuming Thread A will execute before Thread B without enforcing it.
+(Fix: use condition variables or semaphores).</p>
+<blockquote>
+<p><strong>CRUX</strong>: H OW T O D EAL W ITH D EADLOCK How should we
+build systems to prevent, avoid, or at least detect and recover from
+deadlock? Is this a real problem in systems today?</p>
+</blockquote>
+<p><strong>Deadlock</strong> occurs when threads are perpetually waiting
+for resources held by each other. Four conditions <strong>must</strong>
+hold simultaneously for a deadlock: 1. <strong>Mutual
+Exclusion</strong>: Threads claim exclusive control of resources. 2.
+<strong>Hold-and-Wait</strong>: Threads hold resources while waiting for
+additional ones. 3. <strong>No Preemption</strong>: Resources cannot be
+forcibly removed from threads. 4. <strong>Circular Wait</strong>: A
+circular chain of threads exists, each waiting for a resource held by
+the next.</p>
+<p><strong>Deadlock Prevention (Break one condition):</strong> -
+<strong>Break Circular Wait</strong>: Enforce a strict locking order
+(e.g., always acquire Lock A before Lock B). - <strong>Break
+Hold-and-Wait</strong>: Acquire all required locks atomically at once
+(using a global prevention lock). - <strong>Break No
+Preemption</strong>: Use <code>trylock()</code>. If a lock isn’t
+available, release all currently held locks, go back to the start, and
+try again. This introduces <strong>livelock</strong> (threads
+continuously yielding and retrying without progress), which can be
+solved with random backoff delays. - <strong>Break Mutual
+Exclusion</strong>: Use hardware atomic instructions (like
+Compare-and-Swap) to build lock-free data structures.</p>
+<p><strong>Avoidance and Detection:</strong> -
+<strong>Avoidance</strong>: Algorithms like Dijkstra’s Banker’s
+Algorithm dynamically assess if granting a lock leads to a deadlock.
+Impractical for OSes because predicting exact resource needs in advance
+is impossible. - <strong>Detection and Recovery</strong>: Allow
+deadlocks to occur, periodically check a resource allocation graph for
+cycles, and recover (e.g., by killing a process or rebooting).</p>
+<blockquote>
+<p><strong>TIP</strong>: D ON ’ T A LWAYS D O I T P ERFECTLY (T OM W EST
+’ S L AW ) — Not everything worth doing is worth doing perfectly. If
+deadlocks are extremely rare and recovery (like a reboot) is acceptable,
+complex prevention mechanisms may not be worth the cost.</p>
+</blockquote>
+<p><strong>Key Takeaways</strong>: - Non-deadlock bugs (atomicity and
+ordering violations) are actually more common than deadlocks. -
+Deadlocks require four specific conditions; breaking any single one
+prevents deadlock entirely. - Enforcing a strict lock acquisition order
+is the most common and practical way to prevent circular wait
+deadlocks.</p>
+<hr />
+<h1 id="part-iii-persistence">PART III: PERSISTENCE</h1>
+<h1 id="interlude-files-and-directories">39. Interlude: Files and
+Directories</h1>
+<blockquote>
+<p><strong>CRUX</strong>: HOW TO MANAGE A PERSISTENT DEVICE How should
+the OS manage a persistent device? What are the APIs? What are the
+important aspects of the implementation?</p>
+</blockquote>
+<p>A file is a linear array of bytes with a low-level name (inode
+number). The OS doesn’t care about the file’s internal structure. A
+directory is a list of (name, inode number) pairs, including an inode
+number for itself.</p>
+<p>File creation is done with the <code>open()</code> system call, which
+returns a file descriptor (a small integer indexing into the per-process
+open file table):</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co">// → Create or truncate file, set permissions</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> fd <span class="op">=</span> open<span class="op">(</span><span class="st">&quot;foo&quot;</span><span class="op">,</span> O_CREAT <span class="op">|</span> O_WRONLY <span class="op">|</span> O_TRUNC<span class="op">,</span> <span class="bn">0644</span><span class="op">);</span></span></code></pre></div>
+<p>Standard file descriptors are 0 (stdin), 1 (stdout), and 2
+(stderr).</p>
+<p>Files are read and written sequentially using
+<code>read(fd, buf, n)</code> and <code>write(fd, buf, n)</code>. Random
+access is supported via <code>lseek(fd, offset, whence)</code>, which
+moves the current offset. To ensure writes persist safely,
+<code>fsync(fd)</code> forces dirty buffers to disk immediately.</p>
+<p>File renaming uses <code>rename(old, new)</code>, which is atomic
+with journaling, providing a safe pattern for file updates. File
+metadata (size, type, permissions, link count, inode number) is
+retrieved using <code>stat(path, &amp;sb)</code> or
+<code>fstat(fd, &amp;sb)</code>.</p>
+<p>Files are removed with <code>unlink(path)</code>, which decrements
+the reference count. A file is only deleted from disk when its link
+count reaches zero and no open file descriptors refer to it.</p>
+<p>Directories are managed using <code>mkdir()</code>,
+<code>opendir()</code>, <code>readdir()</code>, <code>closedir()</code>,
+and <code>rmdir()</code> (which requires an empty directory).</p>
+<p>Files support two types of links: - <strong>Hard links</strong>:
+Created with <code>link(old, new)</code>. This creates a new directory
+entry pointing to the same underlying inode. Both names are equally
+valid; no inode copying occurs. - <strong>Symbolic (soft)
+links</strong>: Created with <code>symlink(target, linkname)</code>. The
+target path is stored as file content, and the symlink has its own
+inode. They can point to directories or even dangle if the target is
+deleted.</p>
+<p>Finally, file systems are attached using
+<code>mount(device, mountpoint, fstype)</code>, which grafts a file
+system at a directory point.</p>
+<blockquote>
+<p><strong>TIP</strong>: THINK CAREFULLY ABOUT NAMING — Naming provides
+uniformity; in UNIX, virtually everything is named through the file
+system, easing the conceptual model and making tools more broadly
+applicable.</p>
+</blockquote>
+<blockquote>
+<p><strong>TIP</strong>: USE STRACE (AND SIMILAR TOOLS) —
+<code>strace</code> traces system calls, arguments, and return codes,
+providing a very good idea of what a program is doing.</p>
+</blockquote>
+<blockquote>
+<p><strong>TIP</strong>: BE WARY OF POWERFUL COMMANDS — Commands like
+<code>rm *</code> can remove all files in a directory. Too much power
+can be dangerous; use with caution.</p>
+</blockquote>
+<p><strong>Key Takeaways</strong>: - Files and directories provide a
+uniform naming and persistence abstraction over block storage. - File
+descriptors manage per-process state for sequential and random access. -
+Hard and symbolic links offer flexible naming, while atomic operations
+like rename enable safe updates.</p>
+<h1 id="file-system-implementation">40. File System Implementation</h1>
+<blockquote>
+<p><strong>CRUX</strong>: HOW TO IMPLEMENT A SIMPLE FILE SYSTEM How can
+we build a simple file system? What structures are needed on the disk?
+What do they need to track? How are they accessed?</p>
+</blockquote>
+<p>A file system divides the disk into blocks (typically 4KB), viewing
+it as an array of blocks numbered <span
+class="math inline">0…<em>N</em> − 1</span>. A simple file system (like
+<strong>vsfs</strong>) is structured as follows: -
+<strong>Superblock</strong>: Stores metadata about the file system
+(number of inodes, data blocks, inode table location, magic number). -
+<strong>Inode bitmap</strong>: Tracks which inodes are allocated. -
+<strong>Data bitmap</strong>: Tracks which data blocks are allocated. -
+<strong>Inode table</strong>: Fixed-size array of inodes. - <strong>Data
+region</strong>: Holds actual file and directory data.</p>
+<p>An <strong>inode</strong> (index node) contains key fields: size,
+type (file/dir), permissions, link count, timestamps, and data block
+pointers. Multi-level indexing supports both small and large files
+efficiently: - <strong>Direct pointers</strong>: Point directly to data
+blocks (e.g., 12 direct pointers). - <strong>Indirect pointer</strong>:
+Points to a block containing more direct pointers. - <strong>Double
+indirect pointer</strong>: Points to a block of indirect pointers. -
+<strong>Triple indirect pointer</strong>: Extends this further for
+massive files.</p>
+<blockquote>
+<p><strong>TIP</strong>: CONSIDER EXTENT-BASED APPROACHES — An extent
+(disk pointer + length) can replace block pointers, requiring only a
+single pointer and length to specify a contiguous on-disk location,
+reducing metadata overhead.</p>
+</blockquote>
+<p>Directories are essentially files containing tuples of
+<code>(inode_number, record_length, name_length, name)</code>. In simple
+file systems, this is a linear list.</p>
+<p>Reading a file requires many disk I/Os. For example, reading
+<code>/foo/bar</code>: 1. Read the root (<code>/</code>) inode. 2. Read
+root’s data blocks to find the <code>foo</code> entry and its inode
+number. 3. Read <code>foo</code>’s inode, then its data blocks to find
+<code>bar</code>. 4. Read <code>bar</code>’s inode and check
+permissions. 5. Finally, read <code>bar</code>’s data blocks.</p>
+<p>Creating a file (<code>/foo/bar</code>) requires even more I/Os: 1.
+Read/write the inode bitmap to allocate a new inode. 2. Write the new
+inode to the inode table. 3. Write data to a data block (if any). 4.
+Read/write <code>foo</code>’s directory data block to add the new entry.
+5. Read/write <code>foo</code>’s inode to update size/mtime.</p>
+<blockquote>
+<p><strong>CRUX</strong>: HOW TO REDUCE FILE SYSTEM I/O COSTS Even the
+simplest of operations like opening, reading, or writing a file incurs a
+huge number of I/O operations, scattered over the disk. What can a file
+system do to reduce the high costs of doing so many I/Os?</p>
+</blockquote>
+<p>To mitigate these costs, the OS uses a <strong>buffer cache</strong>
+(page cache) to keep disk blocks in memory. - <strong>Reads</strong>:
+Check the cache first to avoid disk access. - <strong>Writes</strong>:
+Use write-back caching; dirty blocks are buffered and flushed
+periodically or on <code>fsync()</code>.</p>
+<p><strong>Key Takeaways</strong>: - File systems map paths to inodes,
+using bitmaps for allocation and pointers for data blocks. - Path
+traversal and file creation require extensive metadata read/write
+operations. - The buffer cache is critical for absorbing high I/O costs,
+making reads fast and writes asynchronous.</p>
+<h1 id="crash-consistency-fsck-and-journaling">42. Crash Consistency:
+FSCK and Journaling</h1>
+<blockquote>
+<p><strong>CRUX</strong>: HOW TO UPDATE THE DISK DESPITE CRASHES The
+system may crash or lose power between any two writes, and thus the
+on-disk state may only partially get updated. After the crash, the
+system boots and wishes to mount the file system again (in order to
+access files and such). Given that crashes can occur at arbitrary points
+in time, how do we ensure the file system keeps the on-disk image in a
+consistent state?</p>
+</blockquote>
+<p>File systems must update multiple disk structures (inode, bitmap,
+data block) for a single operation. If a crash occurs mid-way, the file
+system is left in an <strong>inconsistent state</strong>. For instance,
+appending to a file updates the inode, data bitmap, and a new data
+block. Depending on which writes complete, several outcomes lead to
+inconsistencies (e.g., block allocated but no inode pointing to it).</p>
+<p><strong>Solution 1: FSCK (File System Checker)</strong> Run after a
+crash, FSCK scans the entire disk to fix inconsistencies. It checks the
+superblock, free blocks, inode links, duplicates, and directories. -
+<em>Problem</em>: It takes O(disk size) time (hours on large disks), and
+some missing data structures cannot be perfectly reconstructed.</p>
+<p><strong>Solution 2: Journaling (Write-Ahead Logging)</strong> Before
+modifying the file system, a log entry is written describing the
+intended operation. If a crash occurs, the journal is replayed to finish
+or undo the operation. - <strong>Phases</strong>: 1. <strong>Journal
+Write</strong>: Write transaction header and blocks to log. 2.
+<strong>Journal Commit</strong>: Write commit block. 3.
+<strong>Checkpoint</strong>: Write actual file system structures. - On
+recovery, if the commit block is found, the transaction is replayed
+(redo). If no commit block exists, it is skipped (incomplete
+transaction). - <strong>Data Journaling</strong>: Logs data blocks too
+(safe, but doubles write traffic). - <strong>Metadata Journaling
+(Ordered Mode)</strong>: Logs only metadata. Data blocks are written to
+disk <em>before</em> the metadata is journaled. This is the default in
+systems like ext3. - The log is circular: after a checkpoint, journal
+space is freed for reuse.</p>
+<p><strong>Other Solutions</strong>: - <strong>Copy-on-Write
+(CoW)</strong>: Systems like ZFS and btrfs never overwrite in place.
+They write a new version of the data, then atomically update the
+pointer. - <strong>Soft Updates</strong>: Carefully orders writes so the
+file system remains consistent, avoiding the need for a log.</p>
+<p><strong>Key Takeaways</strong>: - Mid-operation crashes leave file
+systems in inconsistent states. - FSCK repairs state post-crash but is
+extremely slow. - Journaling (Write-Ahead Logging) and Copy-on-Write
+prevent inconsistency efficiently by carefully sequencing disk
+writes.</p>
+<hr />
+<h1 id="appendix-tier-2-topic-summaries">APPENDIX: TIER 2 TOPIC
+SUMMARIES</h1>
+<blockquote>
+<p>These are supporting topics — less frequently tested in depth but
+useful context.</p>
+</blockquote>
+<h2 id="ch-9-scheduling-proportional-share">Ch 9: Scheduling:
+Proportional Share</h2>
+<p><em>How to guarantee each process receives a specified fraction of
+CPU time using ticket-based or stride-based schedulers.</em></p>
+<p><strong>Key Concepts</strong>: - <strong>Lottery scheduling</strong>
+— Each process holds tickets; a random draw each time-slice picks the
+winner. Processes with more tickets win proportionally more often.
+Probabilistically fair, not deterministically. - <strong>Ticket
+currency</strong> — Users allocate tickets among their own jobs in a
+local currency; the system converts to global currency automatically,
+preserving global proportions regardless of how users divvy internally.
+- <strong>Ticket transfer</strong> — A process can hand its tickets to
+another (e.g., client → server) to temporarily boost that process’s
+priority without OS involvement. - <strong>Ticket inflation</strong> —
+In trusted environments, a process can raise or lower its own ticket
+count to reflect changing CPU needs without explicit communication. -
+<strong>Lottery implementation</strong> — Walk a sorted job list,
+accumulate ticket counts; stop when the counter exceeds the random
+winning number. O(n) list traversal; sort by descending tickets to
+minimize iterations. - <strong>Stride scheduling</strong> —
+Deterministic alternative. Each job gets
+<code>stride = LARGE_CONST / tickets</code>. Scheduler always runs the
+job with the lowest <code>pass</code> value, then increments
+<code>pass += stride</code>. Achieves exact proportions at every
+scheduling cycle. - <strong>Lottery vs. Stride</strong> — Lottery: no
+global state, easy to add new processes, but only probabilistically
+correct, especially over short intervals (unfairness metric U → 1 only
+as job length → ∞). Stride: exactly correct, but new processes need a
+sensible initial <code>pass</code> value or they monopolize the CPU. -
+<strong>Practical limits</strong> — Neither scheduler meshes well with
+I/O; the ticket-assignment problem (who gets how many?) remains
+unsolved. General-purpose schedulers (MLFQ, CFS) dominate in practice;
+proportional-share shines in VM/hypervisor settings where shares are
+well-defined.</p>
+<p><strong>Interview Angle</strong>: Lottery/stride scheduling surfaces
+in discussions of fair scheduling, VM resource allocation, and weighted
+round-robin. Expect questions comparing probabilistic vs. deterministic
+fairness and why neither replaced MLFQ in general OS kernels.</p>
+<hr />
+<h2 id="ch-10-multiprocessor-scheduling">Ch 10: Multiprocessor
+Scheduling</h2>
+<p><em>How to schedule processes across multiple CPUs while managing
+cache coherence, affinity, and load balance.</em></p>
+<p><strong>Key Concepts</strong>: - <strong>Cache coherence</strong> —
+Multiple CPUs each cache the same memory location. If CPU 1 writes a
+value and CPU 2 reads the stale cached copy, it gets wrong data.
+Hardware solves this via <strong>bus snooping</strong> (each cache
+watches the shared bus for writes and invalidates/updates its copy) or
+MESI-protocol state machines. - <strong>Synchronization
+requirement</strong> — Cache coherence does not replace software locks.
+Concurrent access to shared data structures (e.g., a linked list) still
+requires mutexes to ensure atomicity of multi-instruction sequences. -
+<strong>Cache affinity</strong> — A process running on CPU 0 populates
+CPU 0’s cache/TLB. Migrating it to CPU 1 forces a cold cache. Schedulers
+should prefer keeping a process on the same CPU to exploit warm-cache
+performance. - <strong>SQMS (Single-Queue Multiprocessor
+Scheduling)</strong> — One global run queue shared across all CPUs.
+Simple to implement by extending a uniprocessor scheduler. Problems: (1)
+lock contention on the global queue grows with CPU count; (2) jobs
+bounce across CPUs, destroying cache affinity. - <strong>MQMS
+(Multi-Queue Multiprocessor Scheduling)</strong> — One queue per CPU.
+Jobs assigned to a queue at admission and scheduled independently.
+Benefits: no global lock contention; natural cache affinity. Problem:
+<strong>load imbalance</strong> when queues deplete unevenly, leaving
+some CPUs idle. - <strong>Work stealing</strong> — An underloaded CPU
+peeks at another CPU’s queue and steals jobs when the target queue is
+sufficiently fuller. Tension: peek too often → defeats scalability; too
+rarely → allows severe imbalance. - <strong>Linux schedulers</strong> —
+<strong>O(1)</strong>: priority-based MQMS, O(1) per scheduling
+decision, focus on interactivity. <strong>CFS (Completely Fair
+Scheduler)</strong>: deterministic proportional-share (stride-like)
+using a red-black tree of virtual runtimes, MQMS. <strong>BFS</strong>:
+single-queue, proportional-share via EEVDF.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Approach</th>
+<th>Scalability</th>
+<th>Cache Affinity</th>
+<th>Load Balance</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>SQMS</td>
+<td>Poor (lock)</td>
+<td>Poor</td>
+<td>Good</td>
+</tr>
+<tr class="even">
+<td>MQMS</td>
+<td>Good</td>
+<td>Good</td>
+<td>Needs stealing</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Interview Angle</strong>: Multi-CPU scheduling appears in
+systems design and OS internals questions. Know the SQMS vs. MQMS
+trade-off, why work stealing exists, and how CFS achieves fairness.
+Cache affinity questions often appear when discussing thread pinning
+(<code>sched_setaffinity</code>).</p>
+<hr />
+<h2 id="ch-14-memory-api">Ch 14: Memory API</h2>
+<p><em>How C programs allocate and manage heap memory, and the class of
+bugs that arise from manual memory management.</em></p>
+<p><strong>Key Concepts</strong>: - <strong>Stack memory</strong> —
+Automatically managed by the compiler. Allocated on function entry,
+freed on return. Cannot outlive the function frame. Declared with simple
+variable declarations (<code>int x;</code>). - <strong>Heap
+memory</strong> — Explicitly managed by the programmer via
+<code>malloc()</code>/<code>free()</code>. Persists until explicitly
+freed (or process exits). Used for data whose lifetime exceeds a single
+function call. - <strong><code>malloc(size)</code></strong> — Requests
+<code>size</code> bytes from the heap; returns a <code>void *</code>
+pointer on success, <code>NULL</code> on failure. <code>sizeof()</code>
+is a <strong>compile-time</strong> operator, not a runtime call — use
+<code>sizeof(type)</code> not a hard-coded integer. For strings:
+<code>malloc(strlen(s) + 1)</code> to include the null terminator. -
+<strong><code>free(ptr)</code></strong> — Releases memory previously
+returned by <code>malloc()</code>. The size is tracked by the allocator
+internally — the caller does not pass it. <code>free()</code> on a
+non-<code>malloc</code> pointer is undefined behavior. - <strong>Common
+memory errors</strong> (all compile cleanly; bugs appear at
+runtime):</p>
+<table>
+<colgroup>
+<col style="width: 35%" />
+<col style="width: 65%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Error</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Forget to allocate</td>
+<td>Using an uninitialized pointer → segfault</td>
+</tr>
+<tr class="even">
+<td>Allocate too little</td>
+<td>Buffer overflow; may corrupt adjacent memory silently</td>
+</tr>
+<tr class="odd">
+<td>Forget to initialize</td>
+<td>Reading garbage values from freshly <code>malloc</code>’d
+memory</td>
+</tr>
+<tr class="even">
+<td>Memory leak</td>
+<td>Forgetting <code>free()</code> in long-running processes; OS
+reclaims on exit</td>
+</tr>
+<tr class="odd">
+<td>Dangling pointer</td>
+<td><code>free()</code> then use; subsequent <code>malloc()</code> may
+recycle the block</td>
+</tr>
+<tr class="even">
+<td>Double free</td>
+<td><code>free()</code> twice; undefined behavior, typically heap
+corruption</td>
+</tr>
+<tr class="odd">
+<td>Wrong-size/invalid free</td>
+<td>Passing non-<code>malloc</code> pointer to <code>free()</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong><code>calloc()</code> / <code>realloc()</code></strong> —
+<code>calloc</code> allocates and zeroes memory (avoids
+uninitialized-read bugs). <code>realloc</code> grows an existing
+allocation, copying the old content.</li>
+<li><strong>Underlying OS calls</strong> —
+<code>malloc</code>/<code>free</code> are library calls, not syscalls.
+The library uses <code>brk()</code>/<code>sbrk()</code> to expand the
+heap break, or <code>mmap()</code> for large anonymous allocations.
+Never call <code>brk</code>/<code>sbrk</code> directly.</li>
+</ul>
+<p><strong>Interview Angle</strong>: Memory API questions are ubiquitous
+in C/C++ systems interviews — expect to identify memory bugs in code
+snippets, explain valgrind’s purpose, and discuss why garbage-collected
+languages still suffer from logical leaks (live references to
+unreachable data).</p>
+<hr />
+<h2 id="ch-33-event-based-concurrency">Ch 33: Event-based
+Concurrency</h2>
+<p><em>How to build concurrent servers without threads, using a
+single-threaded event loop to avoid locking complexity and
+context-switch overhead.</em></p>
+<p><strong>Key Concepts</strong>: - <strong>Event loop / reactor
+pattern</strong> — A single thread runs an infinite loop:
+<code>events = getEvents(); for (e in events) processEvent(e);</code>.
+Only one event handler runs at a time → no data races, no locks needed.
+Scheduling is explicit: which event to handle next is a developer
+choice. - <strong><code>select()</code> / <code>poll()</code> /
+<code>epoll()</code></strong> — Syscalls that block until one or more
+file descriptors (network sockets, pipes) become ready for I/O.
+<code>select()</code> takes three <code>fd_set</code> bitmasks
+(read/write/error) and a timeout; returns the count of ready FDs.
+<code>epoll</code> (Linux) scales better than <code>select</code> for
+thousands of FDs. - <strong>No locks needed (single-thread)</strong> —
+Because only one event handler executes at a time on a single CPU,
+concurrent access bugs cannot occur. Eliminates deadlock, race
+conditions, and lock overhead inherent to multithreaded designs. -
+<strong>Blocking syscall problem</strong> — A blocking call (e.g.,
+<code>read()</code> on a slow disk) halts the entire event loop,
+starving all other events. <strong>Rule: no blocking calls
+allowed</strong> in an event-based server. - <strong>Asynchronous I/O
+(<code>aio_*</code>)</strong> — Solution to the blocking problem.
+<code>aio_read(aiocbp)</code> issues a disk read and returns
+immediately; <code>aio_error(aiocbp)</code> polls for completion
+(returns 0 when done). Alternatively, the OS delivers a UNIX signal on
+completion. Avoids blocking but requires polling or signal handling. -
+<strong>State management / continuation problem</strong> — In threaded
+code, state lives on the stack across a blocking call. In event-based
+code, an async I/O completion arrives in a <em>different</em>
+event-handler invocation. State must be manually saved in a data
+structure (a <strong>continuation</strong>) — e.g., store the socket
+descriptor (sd) keyed by the file descriptor (fd) so the completion
+handler knows where to write. This “manual stack management” is what
+makes event-based code complex (“callback hell”). - <strong>Remaining
+difficulties</strong> — On multi-core systems, parallel event handlers
+require locks (loses the key benefit). Page faults in event handlers
+cause implicit blocking. API changes (non-blocking → blocking) silently
+break event handlers. - <strong>Real-world use</strong> — Node.js,
+nginx, and Redis all use event-loop architectures.</p>
+<blockquote>
+<p><strong>TIP</strong>: Don’t Block in Event-Based Servers — Any
+blocking call halts all event processing. Use non-blocking sockets +
+async I/O (<code>aio_*</code>) or hand off to a thread pool for
+operations that cannot be made non-blocking.</p>
+</blockquote>
+<p><strong>Interview Angle</strong>: Event-driven I/O is central to
+backend systems design questions (Node.js internals, high-concurrency
+servers, epoll-based proxies). Know <code>select</code>
+vs. <code>epoll</code> scalability, why blocking kills event servers,
+and the callback/continuation trade-off vs. threads.</p>
+<hr />
+<h2 id="ch-36-io-devices">Ch 36: I/O Devices</h2>
+<p><em>How the OS communicates with hardware devices efficiently,
+evolving from CPU-bound polling to interrupts and DMA.</em></p>
+<p><strong>Key Concepts</strong>: - <strong>System bus
+hierarchy</strong> — CPU ↔︎ Memory via a fast proprietary memory bus.
+High-performance devices (GPU) on PCI general I/O bus. Slow devices
+(disk, USB) on peripheral bus (SCSI/SATA/USB). Hierarchy exists because
+faster buses must be shorter and are costlier. - <strong>Canonical
+device registers</strong> — Every device exposes three registers:
+<strong>Status</strong> (current state), <strong>Command</strong> (tell
+device what to do), <strong>Data</strong> (transfer payload). The OS
+controls devices by reading/writing these registers. - <strong>Polling
+(Programmed I/O, PIO)</strong> — OS spins reading the Status register
+until the device is ready, then writes data word-by-word, then polls
+until done. Simple but wastes CPU on spin-wait, especially for slow
+devices. Also, the CPU copies all data to/from the device (PIO
+overhead). - <strong>Interrupts</strong> — Instead of polling, OS issues
+command, puts process to sleep, and context-switches. Device raises a
+hardware interrupt on completion → CPU jumps to an <strong>interrupt
+service routine (ISR)</strong> → wakes waiting process. Enables CPU/I/O
+overlap: another process runs while disk is busy. - <em>When not to use
+interrupts</em>: For very fast devices, the context-switch overhead
+exceeds the wait time — polling is better. <strong>Hybrid</strong>: poll
+briefly, then fall back to interrupts if not done.
+<strong>Livelock</strong> risk: a flood of network packets generating
+continuous interrupts can starve user processes — switch to polling
+under high load. - <strong>Interrupt coalescing</strong>: Device delays
+raising an interrupt to batch multiple completions → fewer total
+interrupts, lower overhead, but higher latency. - <strong>DMA (Direct
+Memory Access)</strong> — OS programs a DMA controller with:
+source/destination memory address, byte count, target device. DMA
+controller moves data between RAM and device autonomously; raises an
+interrupt when done. CPU is free during the transfer. Eliminates PIO CPU
+overhead for large transfers. - <strong>Device interaction
+methods</strong> — (1) <strong>Explicit I/O instructions</strong>
+(<code>in</code>/<code>out</code> on x86): privileged instructions to
+read/write specific device port addresses. (2) <strong>Memory-mapped I/O
+(MMIO)</strong>: device registers appear as memory addresses; OS uses
+ordinary load/store instructions routed by hardware to the device. -
+<strong>Device driver</strong> — OS software that encapsulates all
+device-specific knowledge. The file system issues generic block
+read/write requests to a generic block layer; the block layer routes to
+the correct driver. Drivers constitute ~70% of Linux kernel code and are
+the primary source of kernel bugs.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Mechanism</th>
+<th>CPU Usage During I/O</th>
+<th>Data Transfer</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Polling (PIO)</td>
+<td>Wastes CPU spinning</td>
+<td>CPU copies word-by-word</td>
+</tr>
+<tr class="even">
+<td>Interrupts</td>
+<td>CPU free (runs other process)</td>
+<td>CPU copies word-by-word</td>
+</tr>
+<tr class="odd">
+<td>DMA + Interrupts</td>
+<td>CPU free</td>
+<td>DMA engine copies autonomously</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Interview Angle</strong>: I/O device questions appear in
+systems design and OS internals interviews. Know polling vs. interrupts
+trade-offs (fast vs. slow devices), what DMA solves, and how device
+drivers abstract hardware for the rest of the OS.</p>
+<hr />
+<h2 id="ch-41-locality-and-the-fast-file-system">Ch 41: Locality and the
+Fast File System</h2>
+<p><em>How FFS redesigned the on-disk layout of UNIX file systems to
+exploit disk locality, replacing random-access thinking with disk-aware
+placement.</em></p>
+<p><strong>Key Concepts</strong>: - <strong>Old UNIX FS problem</strong>
+— Treated disk as random-access memory. Data blocks placed wherever free
+space existed → inodes far from their data blocks → expensive seeks on
+every file access. Free list fragmentation caused logically contiguous
+files to be physically scattered. Block size (512 B) too small for
+efficient transfers. Performance: ~2% of disk bandwidth. - <strong>FFS
+key insight</strong> — “Be disk-aware.” Related data should be placed
+near each other on disk to minimize seek distance. Keep the same POSIX
+API; change only internal layout. - <strong>Cylinder groups</strong> —
+FFS divides the disk into <strong>cylinder groups</strong> (aka block
+groups in ext2/ext3). Each group contains: a copy of the superblock (for
+redundancy), inode bitmap, data bitmap, inode region, and data blocks.
+All metadata and data for a file can live in one group → short seeks. -
+<strong>Directory placement policy</strong> — Place a new directory in
+the cylinder group with (a) few existing directories (balance across
+groups) and (b) many free inodes (room to grow). Keeps sibling
+directories spread out. - <strong>File placement policy</strong> — Place
+a file’s inode and all its data blocks in the same cylinder group as its
+parent directory. Files in the same directory share a group → accessing
+related files needs no cross-group seeks. - <strong>Large-file
+exception</strong> — A very large file would fill one cylinder group,
+crowding out related files. Solution: place the first 12 direct blocks
+in the inode’s group, then place each subsequent indirect block’s data
+in a <em>different</em> group. Trade-off: sequential reads now need
+inter-group seeks, but amortized transfer size (≥ 4 MB chunks at 4KB
+block size) keeps seek overhead small relative to transfer time. -
+<strong>Other FFS innovations</strong> — Long file names (previously
+fixed 8-char limit); <strong>symbolic links</strong> (aliases to any
+file/dir, unlike hard links which can’t cross volumes or point to dirs);
+<strong>atomic <code>rename()</code></strong>; sub-blocks (512-byte
+units for small files to reduce internal fragmentation).</p>
+<blockquote>
+<p><strong>TIP</strong>: Make The System Usable — FFS’s technical
+innovations (disk-aware layout) mattered, but usability features (long
+names, symlinks, atomic rename) drove adoption. Technical correctness
+and user-facing utility are both necessary for a system to succeed.</p>
+</blockquote>
+<p><strong>Interview Angle</strong>: FFS/ext2 cylinder group logic
+appears in file system design questions. Know why the old FS was slow
+(random placement), what cylinder groups solve, the directory/file
+placement heuristics, and the large-file exception reasoning. The
+“disk-aware” principle generalizes to any storage system design.</p>
+<hr />
+<h2 id="ch-44-data-integrity-and-protection">Ch 44: Data Integrity and
+Protection</h2>
+<p><em>How storage systems detect and recover from two classes of
+partial disk failure — latent sector errors and silent data corruption —
+using checksums, physical identifiers, and scrubbing.</em></p>
+<p><strong>Key Concepts</strong>: - <strong>Fail-partial model</strong>
+— Modern disks don’t just fail completely; they exhibit partial
+failures. Two categories: (1) <strong>Latent Sector Errors
+(LSEs)</strong> — a sector is unreadable (head crash, cosmic ray bit
+flip); the drive’s ECC detects and reports an error. (2) <strong>Silent
+corruption</strong> — disk returns wrong data with no error signal
+(misdirected write by firmware, bus fault). The disk <em>lies</em>.
+Cheap SATA drives: ~9.4% show LSEs, ~0.5% show corruption over 3 years.
+- <strong>Handling LSEs</strong> — Detectable by definition (disk
+returns error). Recovery: use RAID redundancy — mirror copy or parity
+reconstruction. Risk: if a full-disk failure and an LSE on a surviving
+disk occur simultaneously, RAID-5 reconstruction fails. Solution:
+<strong>RAID-DP</strong> (double parity, NetApp) provides an extra
+parity disk. - <strong>Checksum</strong> — Primary mechanism for
+detecting silent corruption. <code>C(D)</code> = a short hash (4–8
+bytes) of data block D, stored alongside the block. On read: recompute
+<code>Cc(D)</code>, compare with stored <code>Cs(D)</code>; mismatch →
+corruption detected. Common functions: - <strong>XOR</strong>: fast,
+simple; misses two-bit errors in the same column position. -
+<strong>Fletcher checksum</strong>: two running sums s1, s2; nearly as
+strong as CRC, detects all 1-bit and 2-bit errors. - <strong>CRC (Cyclic
+Redundancy Check)</strong>: binary modulo with a polynomial; widely used
+in networking and storage; strong error detection. - All checksums have
+a <strong>collision</strong> risk (same checksum for different data);
+minimize collision probability by choosing a strong function. -
+<strong>Misdirected write</strong> — Disk writes block to the wrong
+sector. Basic checksum won’t catch it (data is intact, just at the wrong
+location; checksum matches). Fix: embed a <strong>physical
+identifier</strong> (disk number + sector offset) inside the checksum
+record. On read, verify the stored location matches where you’re reading
+from. - <strong>Lost write</strong> — Device reports write success but
+data was never persisted; old block remains. Neither basic checksum nor
+physical ID catches this (old data has a valid checksum). Solutions: (1)
+<strong>Read-after-write</strong> (write verify): immediately re-read
+after writing; slow (doubles I/O). (2) <strong>Cross-structure
+checksums</strong>: ZFS stores a checksum of each data block in the
+file’s inode — if the data write is lost but the inode write succeeds,
+the inode’s checksum won’t match the old data. -
+<strong>Scrubbing</strong> — Most data is rarely accessed, so corruption
+could go undetected indefinitely (bit rot). Scrubbing = periodically
+reading all blocks and verifying checksums proactively. Typical: nightly
+or weekly scans. Finds LSEs before RAID reconstruction needs them. -
+<strong>Overheads</strong> — Space: ~0.19% on-disk (8B checksum per 4KB
+block). Time: CPU must compute checksum on every read and write; can be
+combined with the required data copy to amortize cost. Extra I/Os for
+scrubbing; tune scheduling to off-peak hours.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Failure Type</th>
+<th>Detection Method</th>
+<th>Recovery</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>LSE</td>
+<td>Drive returns error (ECC)</td>
+<td>RAID redundancy/reconstruction</td>
+</tr>
+<tr class="even">
+<td>Silent corruption</td>
+<td>Checksum mismatch</td>
+<td>RAID redundancy; return error</td>
+</tr>
+<tr class="odd">
+<td>Misdirected write</td>
+<td>Physical ID mismatch</td>
+<td>RAID redundancy</td>
+</tr>
+<tr class="even">
+<td>Lost write</td>
+<td>Read-after-write OR cross-inode checksum</td>
+<td>Accept data loss or retry</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Interview Angle</strong>: Data integrity questions appear in
+distributed systems and storage design interviews (ZFS, HDFS, S3). Know
+the difference between detected and silent failures, why checksums need
+physical IDs, what scrubbing is, and the lost-write problem. ZFS’s
+end-to-end checksum design is a canonical example.</p>
+<hr />
