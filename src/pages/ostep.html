@@ -1,3 +1,386 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>OSTEP: Three Easy Pieces - Placement Interview Prep</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        background-color: #ffffff;
+        color: #a0a0a0;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #a0a0a0;  padding-left: 4px; }
+    div.sourceCode
+      { color: #1f1c1b; background-color: #ffffff; }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span { color: #1f1c1b; } /* Normal */
+    code span.al { color: #bf0303; background-color: #f7e6e6; font-weight: bold; } /* Alert */
+    code span.an { color: #ca60ca; } /* Annotation */
+    code span.at { color: #0057ae; } /* Attribute */
+    code span.bn { color: #b08000; } /* BaseN */
+    code span.bu { color: #644a9b; font-weight: bold; } /* BuiltIn */
+    code span.cf { color: #1f1c1b; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #924c9d; } /* Char */
+    code span.cn { color: #aa5500; } /* Constant */
+    code span.co { color: #898887; } /* Comment */
+    code span.cv { color: #0095ff; } /* CommentVar */
+    code span.do { color: #607880; } /* Documentation */
+    code span.dt { color: #0057ae; } /* DataType */
+    code span.dv { color: #b08000; } /* DecVal */
+    code span.er { color: #bf0303; text-decoration: underline; } /* Error */
+    code span.ex { color: #0095ff; font-weight: bold; } /* Extension */
+    code span.fl { color: #b08000; } /* Float */
+    code span.fu { color: #644a9b; } /* Function */
+    code span.im { color: #ff5500; } /* Import */
+    code span.in { color: #b08000; } /* Information */
+    code span.kw { color: #1f1c1b; font-weight: bold; } /* Keyword */
+    code span.op { color: #1f1c1b; } /* Operator */
+    code span.ot { color: #006e28; } /* Other */
+    code span.pp { color: #006e28; } /* Preprocessor */
+    code span.re { color: #0057ae; background-color: #e0e9f8; } /* RegionMarker */
+    code span.sc { color: #3daee9; } /* SpecialChar */
+    code span.ss { color: #ff5500; } /* SpecialString */
+    code span.st { color: #bf0303; } /* String */
+    code span.va { color: #0057ae; } /* Variable */
+    code span.vs { color: #bf0303; } /* VerbatimString */
+    code span.wa { color: #bf0303; } /* Warning */
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">OSTEP: Three Easy Pieces - Placement Interview
+Prep</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#operating-systems-three-easy-pieces"
+id="toc-operating-systems-three-easy-pieces">Operating Systems: Three
+Easy Pieces</a>
+<ul>
+<li><a href="#compressed-edition-placement-interview-prep"
+id="toc-compressed-edition-placement-interview-prep">Compressed Edition
+— Placement Interview Prep</a></li>
+<li><a href="#how-to-use-this-document"
+id="toc-how-to-use-this-document">How to Use This Document</a></li>
+</ul></li>
+<li><a
+href="#inter-chapter-summary-memory-virtualization-vs.-allocation"
+id="toc-inter-chapter-summary-memory-virtualization-vs.-allocation">Inter-Chapter
+Summary: Memory Virtualization vs. Allocation</a>
+<ul>
+<li><a href="#preface-memory-virtualization-vs.-memory-allocation"
+id="toc-preface-memory-virtualization-vs.-memory-allocation">Preface:
+Memory Virtualization vs. Memory Allocation</a></li>
+<li><a
+href="#the-complete-story-of-memory-virtualization-ostep-chapters-1321-unified"
+id="toc-the-complete-story-of-memory-virtualization-ostep-chapters-1321-unified">The
+Complete Story of Memory Virtualization (OSTEP Chapters 13–21
+Unified)</a>
+<ul>
+<li><a
+href="#act-i-the-illusion-the-first-primitive-mechanism-chapters-13-14-15"
+id="toc-act-i-the-illusion-the-first-primitive-mechanism-chapters-13-14-15">Act
+I: The Illusion &amp; The First Primitive Mechanism (Chapters 13, 14,
+15)</a></li>
+<li><a
+href="#act-ii-scattering-memory-the-fragmentation-trap-chapters-16-17"
+id="toc-act-ii-scattering-memory-the-fragmentation-trap-chapters-16-17">Act
+II: Scattering Memory &amp; The Fragmentation Trap (Chapters 16 &amp;
+17)</a></li>
+<li><a
+href="#act-iii-the-paging-revolution-its-two-great-problems-chapter-18"
+id="toc-act-iii-the-paging-revolution-its-two-great-problems-chapter-18">Act
+III: The Paging Revolution &amp; Its Two Great Problems (Chapter
+18)</a></li>
+<li><a href="#act-iv-solving-the-dual-crisis-of-paging-chapters-19-20"
+id="toc-act-iv-solving-the-dual-crisis-of-paging-chapters-19-20">Act IV:
+Solving the Dual Crisis of Paging (Chapters 19 &amp; 20)</a></li>
+<li><a
+href="#act-v-virtual-memory-realized-beyond-physical-ram-chapter-21"
+id="toc-act-v-virtual-memory-realized-beyond-physical-ram-chapter-21">Act
+V: Virtual Memory Realized – Beyond Physical RAM (Chapter 21)</a></li>
+<li><a href="#the-master-map-how-it-all-fits-together-today"
+id="toc-the-master-map-how-it-all-fits-together-today">The Master Map:
+How It All Fits Together Today</a></li>
+</ul></li>
+</ul></li>
+<li><a href="#part-i-virtualization" id="toc-part-i-virtualization">PART
+I: VIRTUALIZATION</a></li>
+<li><a href="#introduction-to-operating-systems"
+id="toc-introduction-to-operating-systems">2. Introduction to Operating
+Systems</a></li>
+<li><a href="#the-abstraction-the-process"
+id="toc-the-abstraction-the-process">4. The Abstraction: The
+Process</a></li>
+<li><a href="#interlude-process-api" id="toc-interlude-process-api">5.
+Interlude: Process API</a></li>
+<li><a href="#mechanism-limited-direct-execution"
+id="toc-mechanism-limited-direct-execution">6. Mechanism: Limited Direct
+Execution</a></li>
+<li><a href="#cpu-scheduling" id="toc-cpu-scheduling">7+8. CPU
+Scheduling</a></li>
+<li><a href="#part-i-continued-memory-virtualization"
+id="toc-part-i-continued-memory-virtualization">PART I (continued):
+MEMORY VIRTUALIZATION</a></li>
+<li><a href="#the-abstraction-address-spaces"
+id="toc-the-abstraction-address-spaces">13. The Abstraction: Address
+Spaces</a></li>
+<li><a href="#mechanism-address-translation"
+id="toc-mechanism-address-translation">15. Mechanism: Address
+Translation</a></li>
+<li><a href="#segmentation" id="toc-segmentation">16.
+Segmentation</a></li>
+<li><a href="#free-space-management" id="toc-free-space-management">17.
+Free-Space Management</a></li>
+<li><a href="#paging-introduction" id="toc-paging-introduction">18.
+Paging: Introduction</a></li>
+<li><a href="#paging-faster-translations-tlbs"
+id="toc-paging-faster-translations-tlbs">19. Paging: Faster Translations
+(TLBs)</a></li>
+<li><a href="#paging-smaller-tables" id="toc-paging-smaller-tables">20.
+Paging: Smaller Tables</a></li>
+<li><a href="#virtual-memory-swapping-page-replacement"
+id="toc-virtual-memory-swapping-page-replacement">21. Virtual Memory:
+Swapping &amp; Page Replacement</a></li>
+<li><a href="#part-ii-concurrency" id="toc-part-ii-concurrency">PART II:
+CONCURRENCY</a></li>
+<li><a href="#concurrency-an-introduction"
+id="toc-concurrency-an-introduction">26. Concurrency: An
+Introduction</a></li>
+<li><a href="#interlude-thread-api" id="toc-interlude-thread-api">27.
+Interlude: Thread API</a></li>
+<li><a href="#locks" id="toc-locks">28. Locks</a></li>
+<li><a href="#lock-based-concurrent-data-structures"
+id="toc-lock-based-concurrent-data-structures">29. Lock-based Concurrent
+Data Structures</a></li>
+<li><a href="#condition-variables" id="toc-condition-variables">30.
+Condition Variables</a></li>
+<li><a href="#semaphores" id="toc-semaphores">31. Semaphores</a></li>
+<li><a href="#common-concurrency-problems"
+id="toc-common-concurrency-problems">32. Common Concurrency
+Problems</a></li>
+<li><a href="#part-iii-persistence" id="toc-part-iii-persistence">PART
+III: PERSISTENCE</a></li>
+<li><a href="#interlude-files-and-directories"
+id="toc-interlude-files-and-directories">39. Interlude: Files and
+Directories</a></li>
+<li><a href="#file-system-implementation"
+id="toc-file-system-implementation">40. File System
+Implementation</a></li>
+<li><a href="#crash-consistency-fsck-and-journaling"
+id="toc-crash-consistency-fsck-and-journaling">42. Crash Consistency:
+FSCK and Journaling</a></li>
+<li><a href="#appendix-tier-2-topic-summaries"
+id="toc-appendix-tier-2-topic-summaries">APPENDIX: TIER 2 TOPIC
+SUMMARIES</a>
+<ul>
+<li><a href="#ch-9-scheduling-proportional-share"
+id="toc-ch-9-scheduling-proportional-share">Ch 9: Scheduling:
+Proportional Share</a></li>
+<li><a href="#ch-10-multiprocessor-scheduling"
+id="toc-ch-10-multiprocessor-scheduling">Ch 10: Multiprocessor
+Scheduling</a></li>
+<li><a href="#ch-14-memory-api" id="toc-ch-14-memory-api">Ch 14: Memory
+API</a></li>
+<li><a href="#ch-33-event-based-concurrency"
+id="toc-ch-33-event-based-concurrency">Ch 33: Event-based
+Concurrency</a></li>
+<li><a href="#ch-36-io-devices" id="toc-ch-36-io-devices">Ch 36: I/O
+Devices</a></li>
+<li><a href="#ch-41-locality-and-the-fast-file-system"
+id="toc-ch-41-locality-and-the-fast-file-system">Ch 41: Locality and the
+Fast File System</a></li>
+<li><a href="#ch-44-data-integrity-and-protection"
+id="toc-ch-44-data-integrity-and-protection">Ch 44: Data Integrity and
+Protection</a></li>
+</ul></li>
+</ul>
+</nav>
 <h1 id="operating-systems-three-easy-pieces">Operating Systems: Three
 Easy Pieces</h1>
 <h2 id="compressed-edition-placement-interview-prep">Compressed Edition
@@ -12,7 +395,8 @@ topics — Processes, Scheduling, Memory, Concurrency, File Systems
 <hr />
 <h2 id="how-to-use-this-document">How to Use This Document</h2>
 <ul>
-<li>Inter-Chapter Summary section at the beginning tying multiple chapters together</li>
+<li><strong>Inter-Chapter Summary</strong> section at the beginning
+tying multiple memory chapters together.</li>
 <li><strong>CRUX boxes</strong> (<code>&gt; **CRUX**:</code>) are the
 core problem statements — understand these cold.</li>
 <li><strong>TIP boxes</strong> (<code>&gt; **TIP**:</code>) are
@@ -24,37 +408,212 @@ things an interviewer expects you to know.</li>
 topics.</li>
 </ul>
 <hr />
-<h1 id="interchaptersummary">Inter-Chapter Summary</h1>
-<h2>Memory Virtualization</h2>
-        <section id="intro">
-            <h1>Summary of Memory Virtualization</h1>
-            <p class="subtitle">The Complete Story of Memory Virtualization (OSTEP Chapters 13 – 21 Unified)</p>
-            
-            <div class="crux-card">
-                <div class="crux-title">THE GRAND CRUX</div>
-                <p class="crux-question">
-                    "How can the Operating System present every running process with the illusion of a private, massive, contiguous memory space, while running applications natively at hardware speed, enforcing total security/isolation, and using physical RAM efficiently?"
-                </p>
-            </div>
-        </section>
-
-        <!-- Act I -->
-        <section id="act-1">
-            <h2>Act I: The Illusion & The First Primitive Mechanism</h2>
-            <div class="card">
-                <h3>1. The Need for an Abstraction (Chapter 13: Address Spaces)</h3>
-                <p>To allow multiprogramming, the OS introduced the Virtual Address Space...</p>
-                <ul>
-                    <li><strong>Transparency:</strong> The program doesn't know memory is virtualized.</li>
-                    <li><strong>Protection:</strong> Process A cannot read/write Process B's memory.</li>
-                    <li><strong>Efficiency:</strong> Fast nanosecond translation without RAM waste.</li>
-                </ul>
-            </div>
-            <!-- Additional Acts II-V & Master Map included -->
-        </section>
-    </main>
-</body>
-</html>
+<h1
+id="inter-chapter-summary-memory-virtualization-vs.-allocation">Inter-Chapter
+Summary: Memory Virtualization vs. Allocation</h1>
+<h2 id="preface-memory-virtualization-vs.-memory-allocation">Preface:
+Memory Virtualization vs. Memory Allocation</h2>
+<p>Memory Virtualization and Memory Allocation are two fundamental, yet
+separate, concerns in operating systems:</p>
+<ul>
+<li><strong>Virtualization</strong> is about abstracting the physical
+memory resource to provide each process with the illusion of a private,
+contiguous, and secure address space. It enforces isolation, protection,
+transparency, and high performance. The <strong>MMU (Memory Management
+Unit)</strong> is the primary virtualization engine, supported by base
+&amp; bounds registers, segmentation, multi-level page tables, VPN/PFN
+address translation, swapping, and demand paging.</li>
+<li><strong>Allocation</strong> is about free-space management and
+placement (how to store and organize variable data efficiently). In
+fixed-size paging (zeroth-order 4 KB pages), physical allocation is
+trivial—any free 4 KB frame in physical RAM can back any virtual page
+with zero external fragmentation.</li>
+<li><strong>Variable Allocation Algorithms</strong> (Buddy System, Slab
+Allocator, Best-Fit, First-Fit, Segregated Lists) are required whenever
+memory must be allocated in variable-sized blocks. This includes
+user-space heaps (<code>malloc</code>), kernel dynamic memory
+(<code>kmalloc</code>), or allocating physically contiguous multi-page
+blocks (higher-order pages).</li>
+</ul>
+<hr />
+<h2
+id="the-complete-story-of-memory-virtualization-ostep-chapters-1321-unified">The
+Complete Story of Memory Virtualization (OSTEP Chapters 13–21
+Unified)</h2>
+<blockquote>
+<p><strong>THE GRAND CRUX</strong>: How can the Operating System present
+every running process with the illusion of a private, massive,
+contiguous memory space, while running applications natively at hardware
+speed, enforcing total security/isolation, and using physical RAM
+efficiently?</p>
+</blockquote>
+<h3
+id="act-i-the-illusion-the-first-primitive-mechanism-chapters-13-14-15">Act
+I: The Illusion &amp; The First Primitive Mechanism (Chapters 13, 14,
+15)</h3>
+<ol type="1">
+<li><strong>The Need for an Abstraction (Chapter 13: Address
+Spaces)</strong>
+<ul>
+<li>Early computers ran directly on physical RAM. Program A bugs
+overwrote Program B or killed the OS.</li>
+<li>The OS introduced the <strong>Virtual Address Space</strong>
+(illusion of owning 0 to Max).</li>
+<li>Core goals: <strong>Transparency</strong> (invisible to process),
+<strong>Protection</strong> (process isolation),
+<strong>Efficiency</strong> (nanosecond translation, minimal RAM
+waste).</li>
+</ul></li>
+<li><strong>The User Interface (Chapter 14: Memory API)</strong>
+<ul>
+<li>API: <code>malloc()</code>, <code>free()</code>, <code>new</code>,
+<code>delete</code>.</li>
+<li>Process image layout: Code, Static Data, Heap (grows upward), Stack
+(grows downward).</li>
+</ul></li>
+<li><strong>Mechanism #1: Base &amp; Bounds (Chapter 15: Dynamic
+Relocation)</strong>
+<ul>
+<li>Hardware MMU registers per process: <span
+class="math inline">Physical Address = Virtual Address + Base</span>
+with check <span class="math inline">0 ≤ Virtual
+Address &lt; Bounds</span>.</li>
+<li>Hardware interposes on every memory access.</li>
+<li>❌ <strong>Fatal Flaw: Internal Fragmentation.</strong> Forced
+continuous physical allocation; massive empty gaps between Heap and
+Stack were stored as wasted RAM.</li>
+</ul></li>
+</ol>
+<h3
+id="act-ii-scattering-memory-the-fragmentation-trap-chapters-16-17">Act
+II: Scattering Memory &amp; The Fragmentation Trap (Chapters 16 &amp;
+17)</h3>
+<ol start="4" type="1">
+<li><strong>Mechanism #2: Segmentation (Chapter 16)</strong>
+<ul>
+<li>Separate Base &amp; Bounds pairs for each logical segment (Code,
+Heap, Stack).</li>
+<li><strong>Win:</strong> Unused gap takes 0 bytes of RAM. Segments can
+be scattered anywhere in physical RAM. Protection bits (R/W/X) allow
+sharing physical Code segments safely.</li>
+<li>❌ <strong>Fatal Flaw: External Fragmentation.</strong> Variable
+segment sizes (2.3MB, 1.1MB, 0.4MB) chop physical RAM into irregular,
+unallocatable holes.</li>
+</ul></li>
+<li><strong>Managing Variable-Sized Chunks (Chapter 17: Free-Space
+Management)</strong>
+<ul>
+<li>Software algorithms: Best-Fit, First-Fit, Segregated Lists, Buddy
+System.</li>
+<li>💡 <strong>Core Realization:</strong> External fragmentation is
+mathematically inevitable with variable-sized allocation. Solution:
+<strong>Stop using variable-sized chunks!</strong></li>
+</ul></li>
+</ol>
+<h3
+id="act-iii-the-paging-revolution-its-two-great-problems-chapter-18">Act
+III: The Paging Revolution &amp; Its Two Great Problems (Chapter
+18)</h3>
+<ol start="6" type="1">
+<li><strong>Mechanism #3: Paging (Chapter 18)</strong>
+<ul>
+<li>Chops Virtual Address Space and Physical RAM into uniform,
+fixed-size <strong>4 KB blocks</strong> (Virtual Pages &amp; Physical
+Page Frames).</li>
+<li><strong>Ultimate Win:</strong> Zero External Fragmentation. Any 4 KB
+virtual page lands in any free 4 KB physical frame.</li>
+<li><strong>Page Table:</strong> Per-process lookup array mapping
+Virtual Page Numbers (VPN) to Physical Frame Numbers (PFN).</li>
+<li>❌ <strong>The Dual Crisis of Naive Paging:</strong>
+<ul>
+<li><strong>Performance Crisis:</strong> Every memory access requires 2
+RAM lookups (1 for Page Table + 1 for data). Cuts CPU speed in
+half.</li>
+<li><strong>Space Crisis:</strong> Linear Page Table for 32-bit system
+needs 4 MB contiguous RAM per process (400 MB for 100 processes).</li>
+</ul></li>
+</ul></li>
+</ol>
+<h3 id="act-iv-solving-the-dual-crisis-of-paging-chapters-19-20">Act IV:
+Solving the Dual Crisis of Paging (Chapters 19 &amp; 20)</h3>
+<ol start="7" type="1">
+<li><strong>Solving the Performance Crisis: The TLB (Chapter
+19)</strong>
+<ul>
+<li><strong>Translation Lookaside Buffer (TLB):</strong> Hardware cache
+in CPU MMU.</li>
+<li><strong>TLB Hit (99%):</strong> Translates VPN <span
+class="math inline">→</span> PFN in 1 CPU clock cycle.</li>
+<li><strong>Context Switching &amp; ASID:</strong> Address Space
+Identifiers prevent flushing cache on process switch.</li>
+</ul></li>
+<li><strong>Solving the Space Crisis: Multi-Level Page Tables (Chapter
+20)</strong>
+<ul>
+<li><strong>Tree Structure:</strong> Divides linear table into
+page-sized units. Unused branches (gaps between heap/stack) take 0 bytes
+of RAM!</li>
+<li>Shrinks page table footprint from 4 MB to a few kilobytes for sparse
+applications.</li>
+</ul></li>
+</ol>
+<h3
+id="act-v-virtual-memory-realized-beyond-physical-ram-chapter-21">Act V:
+Virtual Memory Realized – Beyond Physical RAM (Chapter 21)</h3>
+<ol start="9" type="1">
+<li><strong>Swapping &amp; Page Faults (Chapter 21)</strong>
+<ul>
+<li>OS uses persistent storage (SSD/NVMe/Disk) as <strong>Swap
+Space</strong> to exceed physical RAM limits.</li>
+<li><strong>Present Bit:</strong> <code>1</code> = in physical RAM;
+<code>0</code> = <strong>PAGE FAULT</strong> (page resides on
+disk).</li>
+<li><strong>Page Fault Flow:</strong> MMU sees Present=0 <span
+class="math inline">→</span> Trap to OS Page Fault Handler <span
+class="math inline">→</span> Block process <span
+class="math inline">→</span> Disk I/O fetches 4 KB frame <span
+class="math inline">→</span> Evicts page via CLOCK if RAM full <span
+class="math inline">→</span> Sets Present=1 <span
+class="math inline">→</span> Unblocks process &amp; retries
+instruction.</li>
+</ul></li>
+</ol>
+<h3 id="the-master-map-how-it-all-fits-together-today">The Master Map:
+How It All Fits Together Today</h3>
+<pre class="text"><code>[ USER CODE ]
+Executes: *ptr = 5 (Virtual Address: 0x7FFF04)
+    |
+    v
+[ CPU MMU HARDWARE ]
+Checks TLB Cache for VPN (Ch 19)
+    |
+    +---&gt; [ TLB HIT ]  ---&gt; Calculates PFN + Offset ---&gt; Writes to Physical RAM (1 Cycle!)
+    |
+    +---&gt; [ TLB MISS ] ---&gt; Reads CR3 Register ---&gt; Walks Multi-Level Page Table Tree in RAM (Ch 20)
+                                |
+                                +---&gt; Is Present Bit = 0? (Ch 21)
+                                         |
+                                         +---&gt; [ YES: PAGE FAULT ] ---&gt; Traps to OS Kernel
+                                         |                                  |
+                                         |      1. Page Fault Handler runs  |
+                                         |      2. Evicts page via CLOCK    |
+                                         |      3. Fetches 4KB frame from   |
+                                         |         Buddy Allocator (Ch 17)  |
+                                         |      4. Reads page off SSD Swap  |
+                                         |      5. Sets Present=1 &amp; Retries |
+                                         |
+                                         +---&gt; [ NO: Present = 1 ] ---&gt; Translates &amp; Caches in TLB</code></pre>
+<p><strong>Sub-System Delegation:</strong> - <strong>Paging &amp; MMU
+(Ch 18–21):</strong> Manages 4 KB virtual-to-physical protection, TLB
+speed, multi-level tree compression, and swapping pages to SSD. -
+<strong>Buddy Allocator (Ch 17):</strong> Manages physical RAM page
+frame groups (<span class="math inline">4 KB, 8 KB, 16 KB…</span>) for
+OS kernel using <span class="math inline"><em>O</em>(1)</span> XOR
+splitting/coalescing. - <strong>Slab Allocator (Ch 17):</strong> Sits on
+top of 4 KB pages to micromanage small fixed C structs
+(<code>kmalloc</code>) and user-space <code>malloc()</code> heaps
+without external fragmentation!</p>
+<hr />
 <h1 id="part-i-virtualization">PART I: VIRTUALIZATION</h1>
 <h1 id="introduction-to-operating-systems">2. Introduction to Operating
 Systems</h1>
@@ -76,23 +635,23 @@ virtualization? How does the OS do so efficiently? What hardware support
 is needed?</p>
 </blockquote>
 <p><strong>Virtualizing the CPU</strong></p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> <span class="op">*</span>str <span class="op">=</span> argv<span class="op">[</span><span class="dv">1</span><span class="op">];</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="op">(</span><span class="dv">1</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    Spin<span class="op">(</span><span class="dv">1</span><span class="op">);</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> str<span class="op">);</span> <span class="co">// → A, A, A...</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> <span class="op">*</span>str <span class="op">=</span> argv<span class="op">[</span><span class="dv">1</span><span class="op">];</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="op">(</span><span class="dv">1</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    Spin<span class="op">(</span><span class="dv">1</span><span class="op">);</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> str<span class="op">);</span> <span class="co">// → A, A, A...</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <p>Running multiple instances of this program simultaneously
 demonstrates CPU virtualization. The OS provides the illusion of a
 nearly infinite number of virtual CPUs from a single physical
 processor.</p>
 <p><strong>Virtualizing Memory</strong></p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> <span class="op">*</span>p <span class="op">=</span> malloc<span class="op">(</span><span class="kw">sizeof</span><span class="op">(</span><span class="dt">int</span><span class="op">));</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="op">*</span>p <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="op">(</span><span class="dv">1</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    Spin<span class="op">(</span><span class="dv">1</span><span class="op">);</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">*</span>p <span class="op">=</span> <span class="op">*</span>p <span class="op">+</span> <span class="dv">1</span><span class="op">;</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;(</span><span class="sc">%d</span><span class="st">) p: </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> getpid<span class="op">(),</span> <span class="op">*</span>p<span class="op">);</span> <span class="co">// → (24113) p: 1, (24114) p: 1...</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> <span class="op">*</span>p <span class="op">=</span> malloc<span class="op">(</span><span class="kw">sizeof</span><span class="op">(</span><span class="dt">int</span><span class="op">));</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="op">*</span>p <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="op">(</span><span class="dv">1</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    Spin<span class="op">(</span><span class="dv">1</span><span class="op">);</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">*</span>p <span class="op">=</span> <span class="op">*</span>p <span class="op">+</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;(</span><span class="sc">%d</span><span class="st">) p: </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> getpid<span class="op">(),</span> <span class="op">*</span>p<span class="op">);</span> <span class="co">// → (24113) p: 1, (24114) p: 1...</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <p>When running concurrently, each process allocates memory at the same
 virtual address, yet updates it independently. The OS maps each private
 <strong>virtual address space</strong> to shared physical memory.</p>
@@ -209,32 +768,32 @@ duplicate of the calling parent process. Both processes resume execution
 immediately after the <code>fork()</code> call. - Returns the child’s
 PID to the parent. - Returns <code>0</code> to the child. - Execution
 order is non-deterministic (depends on the CPU scheduler).</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> rc <span class="op">=</span> fork<span class="op">();</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>rc <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Child (pid:</span><span class="sc">%d</span><span class="st">)</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> getpid<span class="op">());</span> <span class="co">// → Child (pid:29147)</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Parent of </span><span class="sc">%d</span><span class="st"> (pid:</span><span class="sc">%d</span><span class="st">)</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> rc<span class="op">,</span> getpid<span class="op">());</span> <span class="co">// → Parent of 29147 (pid:29146)</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> rc <span class="op">=</span> fork<span class="op">();</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>rc <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Child (pid:</span><span class="sc">%d</span><span class="st">)</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> getpid<span class="op">());</span> <span class="co">// → Child (pid:29147)</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Parent of </span><span class="sc">%d</span><span class="st"> (pid:</span><span class="sc">%d</span><span class="st">)</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> rc<span class="op">,</span> getpid<span class="op">());</span> <span class="co">// → Parent of 29147 (pid:29146)</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <p><strong>The <code>wait()</code> System Call</strong> A parent process
 uses <code>wait()</code> to delay its execution until a child finishes,
 making the execution sequence deterministic.</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> rc <span class="op">=</span> fork<span class="op">();</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>rc <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Child</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span> <span class="co">// → Child</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    wait<span class="op">(</span>NULL<span class="op">);</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Parent</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span> <span class="co">// → Parent (always prints after Child)</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> rc <span class="op">=</span> fork<span class="op">();</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>rc <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Child</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span> <span class="co">// → Child</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    wait<span class="op">(</span>NULL<span class="op">);</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Parent</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span> <span class="co">// → Parent (always prints after Child)</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <p><strong>The <code>exec()</code> System Call</strong>
 <code>exec()</code> replaces the current process’s image (code, static
 data, heap, and stack) with a new program. It does not create a new
 process; it transforms the caller into the target program. A successful
 <code>exec()</code> never returns.</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> <span class="op">*</span>myargs<span class="op">[</span><span class="dv">3</span><span class="op">];</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>myargs<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">=</span> strdup<span class="op">(</span><span class="st">&quot;wc&quot;</span><span class="op">);</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>myargs<span class="op">[</span><span class="dv">1</span><span class="op">]</span> <span class="op">=</span> strdup<span class="op">(</span><span class="st">&quot;p3.c&quot;</span><span class="op">);</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>myargs<span class="op">[</span><span class="dv">2</span><span class="op">]</span> <span class="op">=</span> NULL<span class="op">;</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>execvp<span class="op">(</span>myargs<span class="op">[</span><span class="dv">0</span><span class="op">],</span> myargs<span class="op">);</span> <span class="co">// → runs word count</span></span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> <span class="op">*</span>myargs<span class="op">[</span><span class="dv">3</span><span class="op">];</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>myargs<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">=</span> strdup<span class="op">(</span><span class="st">&quot;wc&quot;</span><span class="op">);</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>myargs<span class="op">[</span><span class="dv">1</span><span class="op">]</span> <span class="op">=</span> strdup<span class="op">(</span><span class="st">&quot;p3.c&quot;</span><span class="op">);</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>myargs<span class="op">[</span><span class="dv">2</span><span class="op">]</span> <span class="op">=</span> NULL<span class="op">;</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>execvp<span class="op">(</span>myargs<span class="op">[</span><span class="dv">0</span><span class="op">],</span> myargs<span class="op">);</span> <span class="co">// → runs word count</span></span></code></pre></div>
 <p><strong>Why separate <code>fork()</code> and
 <code>exec()</code>?</strong> The separation of <code>fork()</code> and
 <code>exec()</code> enables the shell to alter the execution environment
@@ -624,11 +1183,11 @@ a large free chunk to satisfy a smaller request. -
 <strong>Coalescing</strong>: Merging adjacent free chunks when memory is
 freed. - <strong>Headers</strong>: Every allocated block includes a
 hidden header storing its size and a magic number for integrity.</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">struct</span> <span class="op">{</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">int</span> size<span class="op">;</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">int</span> magic<span class="op">;</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span> header_t<span class="op">;</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="co">// -&gt; Prepended to every allocated pointer to track true size</span></span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">int</span> size<span class="op">;</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">int</span> magic<span class="op">;</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span> header_t<span class="op">;</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="co">// -&gt; Prepended to every allocated pointer to track true size</span></span></code></pre></div>
 <ul>
 <li><strong>Embedded Free List</strong>: Free list nodes are stored
 directly within the unallocated free memory chunks.</li>
@@ -999,9 +1558,9 @@ is non-deterministic. An OS can interrupt a thread at any point. When
 multiple threads access shared data, a <strong>race condition</strong>
 can occur, leading to indeterminate results. For example,
 <code>counter++</code> requires three instructions:</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>mov <span class="bn">0x8049a1c</span><span class="op">,</span> <span class="op">%</span>eax <span class="co">// → Load shared variable</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>add $<span class="bn">0x1</span><span class="op">,</span> <span class="op">%</span>eax      <span class="co">// → Increment register</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>mov <span class="op">%</span>eax<span class="op">,</span> <span class="bn">0x8049a1c</span> <span class="co">// → Store back to memory</span></span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>mov <span class="bn">0x8049a1c</span><span class="op">,</span> <span class="op">%</span>eax <span class="co">// → Load shared variable</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>add $<span class="bn">0x1</span><span class="op">,</span> <span class="op">%</span>eax      <span class="co">// → Increment register</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>mov <span class="op">%</span>eax<span class="op">,</span> <span class="bn">0x8049a1c</span> <span class="co">// → Store back to memory</span></span></code></pre></div>
 <p>If an interrupt occurs between the load and store, another thread can
 overwrite the shared variable, causing a lost update.</p>
 <p>To solve this, we need <strong>atomicity</strong>—the guarantee that
@@ -1040,22 +1599,22 @@ utility?</p>
 <p>The POSIX thread (pthread) library provides the core API for
 threading.</p>
 <p><strong>Thread Creation and Joining:</strong></p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>pthread_t t<span class="op">;</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co">// → Create thread running func(arg)</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>pthread_create<span class="op">(&amp;</span>t<span class="op">,</span> NULL<span class="op">,</span> func<span class="op">,</span> arg<span class="op">);</span> </span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="co">// → Wait for thread &#39;t&#39; to finish</span></span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>pthread_join<span class="op">(</span>t<span class="op">,</span> NULL<span class="op">);</span> </span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>pthread_t t<span class="op">;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="co">// → Create thread running func(arg)</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>pthread_create<span class="op">(&amp;</span>t<span class="op">,</span> NULL<span class="op">,</span> func<span class="op">,</span> arg<span class="op">);</span> </span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="co">// → Wait for thread &#39;t&#39; to finish</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>pthread_join<span class="op">(</span>t<span class="op">,</span> NULL<span class="op">);</span> </span></code></pre></div>
 <p><strong>Locks (Mutexes):</strong> To protect critical sections, use
 mutexes to ensure mutual exclusion:</p>
-<div class="sourceCode" id="cb10"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>pthread_mutex_t m <span class="op">=</span> PTHREAD_MUTEX_INITIALIZER<span class="op">;</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>pthread_mutex_lock<span class="op">(&amp;</span>m<span class="op">);</span>   <span class="co">// → Acquire lock</span></span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="co">// ... critical section ...</span></span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>pthread_mutex_unlock<span class="op">(&amp;</span>m<span class="op">);</span> <span class="co">// → Release lock</span></span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>pthread_mutex_t m <span class="op">=</span> PTHREAD_MUTEX_INITIALIZER<span class="op">;</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>pthread_mutex_lock<span class="op">(&amp;</span>m<span class="op">);</span>   <span class="co">// → Acquire lock</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="co">// ... critical section ...</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>pthread_mutex_unlock<span class="op">(&amp;</span>m<span class="op">);</span> <span class="co">// → Release lock</span></span></code></pre></div>
 <p><strong>Condition Variables:</strong> Used when threads need to wait
 for a specific condition.</p>
-<div class="sourceCode" id="cb11"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>pthread_cond_t c <span class="op">=</span> PTHREAD_COND_INITIALIZER<span class="op">;</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>pthread_cond_wait<span class="op">(&amp;</span>c<span class="op">,</span> <span class="op">&amp;</span>m<span class="op">);</span>   <span class="co">// → Atomically release lock &#39;m&#39; and sleep. Reacquires on wake.</span></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>pthread_cond_signal<span class="op">(&amp;</span>c<span class="op">);</span>     <span class="co">// → Wake a sleeping thread</span></span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>pthread_cond_t c <span class="op">=</span> PTHREAD_COND_INITIALIZER<span class="op">;</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>pthread_cond_wait<span class="op">(&amp;</span>c<span class="op">,</span> <span class="op">&amp;</span>m<span class="op">);</span>   <span class="co">// → Atomically release lock &#39;m&#39; and sleep. Reacquires on wake.</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>pthread_cond_signal<span class="op">(&amp;</span>c<span class="op">);</span>     <span class="co">// → Wake a sleeping thread</span></span></code></pre></div>
 <p><em>Rule</em>: Always use a <code>while</code> loop when checking the
 condition before calling <code>wait()</code>, as spurious wakeups can
 occur and state may change before the thread resumes.</p>
@@ -1197,19 +1756,19 @@ on the condition.</li>
 Producers generate items; consumers grab them. We need to prevent
 producers from adding to a full buffer and consumers from reading an
 empty one.</p>
-<div class="sourceCode" id="cb12"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co">// → Producer</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="op">(</span>count <span class="op">==</span> MAX<span class="op">)</span> </span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    wait<span class="op">(&amp;</span>notfull<span class="op">,</span> <span class="op">&amp;</span>mutex<span class="op">);</span></span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>buffer<span class="op">[</span>fill_ptr<span class="op">]</span> <span class="op">=</span> item<span class="op">;</span> </span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>count<span class="op">++;</span></span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>signal<span class="op">(&amp;</span>notempty<span class="op">);</span> </span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="co">// → Consumer</span></span>
-<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="op">(</span>count <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> </span>
-<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>    wait<span class="op">(&amp;</span>notempty<span class="op">,</span> <span class="op">&amp;</span>mutex<span class="op">);</span></span>
-<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>item <span class="op">=</span> buffer<span class="op">[</span>use_ptr<span class="op">];</span> </span>
-<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>count<span class="op">--;</span></span>
-<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>signal<span class="op">(&amp;</span>notfull<span class="op">);</span></span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co">// → Producer</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="op">(</span>count <span class="op">==</span> MAX<span class="op">)</span> </span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    wait<span class="op">(&amp;</span>notfull<span class="op">,</span> <span class="op">&amp;</span>mutex<span class="op">);</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>buffer<span class="op">[</span>fill_ptr<span class="op">]</span> <span class="op">=</span> item<span class="op">;</span> </span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>count<span class="op">++;</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>signal<span class="op">(&amp;</span>notempty<span class="op">);</span> </span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="co">// → Consumer</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="op">(</span>count <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> </span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>    wait<span class="op">(&amp;</span>notempty<span class="op">,</span> <span class="op">&amp;</span>mutex<span class="op">);</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>item <span class="op">=</span> buffer<span class="op">[</span>use_ptr<span class="op">];</span> </span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>count<span class="op">--;</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>signal<span class="op">(&amp;</span>notfull<span class="op">);</span></span></code></pre></div>
 <p>Crucially, use <strong>separate</strong> condition variables for
 <code>notfull</code> and <code>notempty</code>. Using a single condition
 variable can cause a producer to wake another producer (instead of a
@@ -1249,9 +1808,9 @@ value becomes negative, the thread sleeps. - <code>sem_post(s)</code>:
 Increments the value. If there are sleeping threads, wakes one up.</p>
 <p><strong>Binary Semaphores (Locks):</strong> Initialize a semaphore to
 <code>1</code>. It functions exactly like a mutex lock.</p>
-<div class="sourceCode" id="cb13"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>sem_wait<span class="op">(&amp;</span>m<span class="op">);</span> <span class="co">// → Lock</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="co">// critical section</span></span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>sem_post<span class="op">(&amp;</span>m<span class="op">);</span> <span class="co">// → Unlock</span></span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>sem_wait<span class="op">(&amp;</span>m<span class="op">);</span> <span class="co">// → Lock</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="co">// critical section</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>sem_post<span class="op">(&amp;</span>m<span class="op">);</span> <span class="co">// → Unlock</span></span></code></pre></div>
 <p><strong>Semaphores for Ordering (Condition Variables):</strong>
 Initialize a semaphore to <code>0</code>. A parent thread calls
 <code>wait()</code>, and a child thread calls <code>post()</code>. The
@@ -1363,8 +1922,8 @@ number for itself.</p>
 <p>File creation is done with the <code>open()</code> system call, which
 returns a file descriptor (a small integer indexing into the per-process
 open file table):</p>
-<div class="sourceCode" id="cb14"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co">// → Create or truncate file, set permissions</span></span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> fd <span class="op">=</span> open<span class="op">(</span><span class="st">&quot;foo&quot;</span><span class="op">,</span> O_CREAT <span class="op">|</span> O_WRONLY <span class="op">|</span> O_TRUNC<span class="op">,</span> <span class="bn">0644</span><span class="op">);</span></span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co">// → Create or truncate file, set permissions</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> fd <span class="op">=</span> open<span class="op">(</span><span class="st">&quot;foo&quot;</span><span class="op">,</span> O_CREAT <span class="op">|</span> O_WRONLY <span class="op">|</span> O_TRUNC<span class="op">,</span> <span class="bn">0644</span><span class="op">);</span></span></code></pre></div>
 <p>Standard file descriptors are 0 (stdin), 1 (stdout), and 2
 (stderr).</p>
 <p>Files are read and written sequentially using
@@ -1988,3 +2547,5 @@ the difference between detected and silent failures, why checksums need
 physical IDs, what scrubbing is, and the lost-write problem. ZFS’s
 end-to-end checksum design is a canonical example.</p>
 <hr />
+</body>
+</html>
