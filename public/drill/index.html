@@ -71,6 +71,7 @@ details{margin-top:20px}summary{cursor:pointer;color:var(--mute)}
   <select id="secs"><option value="30">30 seconds</option><option value="60">60 seconds</option><option value="120">120 seconds</option><option value="300">5 minutes</option></select>
   <label class="f" for="aud">Audio</label>
   <select id="aud" class="aud"><option value="off">Off, show the question</option><option value="read">Read aloud and show</option><option value="hide">Read aloud, hide the question</option></select>
+  <p class="mute" style="margin:6px 0 0;font-size:14px">With audio on, the clock pauses while a question is being spoken.</p>
   <p class="mute audnote" hidden>Speech isn’t supported in this browser.</p>
   <button class="btn" id="start">Start</button>
 </section>
@@ -89,6 +90,7 @@ details{margin-top:20px}summary{cursor:pointer;color:var(--mute)}
   <label class="chk"><input type="checkbox" id="qskip"> Skip exact divisions (remainder 0)</label>
   <label class="f" for="qaud">Audio</label>
   <select id="qaud" class="aud"><option value="off">Off, show the question</option><option value="read">Read aloud and show</option><option value="hide">Read aloud, hide the question</option></select>
+  <p class="mute" style="margin:6px 0 0;font-size:14px">With audio on, the clock pauses while a question is being spoken.</p>
   <p class="mute audnote" hidden>Speech isn’t supported in this browser.</p>
   <button class="btn" id="qstart">Start</button>
 </section>
@@ -135,8 +137,8 @@ var mem={},SYM={a:'+',s:'−',m:'×',d:'÷'},ORDER=['a','s','m','d'];
 function load(k,def){try{var v=localStorage.getItem(k);return v?JSON.parse(v):def}catch(e){return mem[k]!==undefined?mem[k]:def}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){mem[k]=v;$('warn').hidden=false}}
 var S=Object.assign({ops:{a:1,s:1,m:1,d:1},add:[2,100,2,100],mul:[2,12,2,100],secs:120,audio:'off',qr:{mode:'q',d:[2,9],n:[10,99],secs:60,skip:1}},load('zm-settings',{}));
-var P,typed='',score=0,wrong=0,t0=0,timer=null,active=false,HF=null,G='ar',DUR=120,SPEECH='speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';
-function say(t){if(!SPEECH)return;try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=1.1;speechSynthesis.speak(u)}catch(e){}}
+var P,typed='',score=0,wrong=0,t0=0,el=0,last=0,speaking=false,spkAt=0,spkId=0,timer=null,active=false,HF=null,G='ar',DUR=120,SPEECH='speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';
+function say(t){if(!SPEECH)return;try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t),id=++spkId,n0=performance.now();if(active&&!speaking){el+=n0-last}last=n0;u.lang='en-US';u.rate=1.1;u.onend=u.onerror=function(){if(id===spkId){speaking=false;last=performance.now()}};speaking=true;spkAt=n0;speechSynthesis.speak(u)}catch(e){speaking=false}}
 function aud(){return SPEECH?S.audio:'off'}
 function sayQ(){say(P.t.replace(/\+/g,' plus ').replace(/−/g,' minus ').replace(/×/g,' times ').replace(/÷/g,' divided by ')+(G==='qr'&&P.stage==='r'&&S.qr.mode==='b'?', remainder':''))}
 
@@ -214,16 +216,20 @@ function press(k){
 }
 
 function start(kind){G=kind;S.audio=$(kind==='qr'?'qaud':'aud').value;
-  if(G==='qr'){readQR();DUR=S.qr.secs}else{readSettings();DUR=S.secs}score=0;wrong=0;$('sc').textContent='0';active=true;t0=performance.now();
+  if(G==='qr'){readQR();DUR=S.qr.secs}else{readSettings();DUR=S.secs}score=0;wrong=0;$('sc').textContent='0';active=true;el=0;last=performance.now();speaking=false;
   view('game');$('rep').classList.toggle('hidden',aud()==='off');next();tick();clearInterval(timer);timer=setInterval(tick,100);
 }
 function tick(){
-  var left=DUR-(performance.now()-t0)/1000;
+  var now=performance.now();
+  if(speaking&&now-spkAt>8000)speaking=false;
+  if(!speaking)el+=now-last;
+  last=now;
+  var left=DUR-el/1000;
   if(left<=0){finish();return}
-  $('tl').textContent=Math.ceil(left)+' s';$('bar').style.width=(left/DUR*100)+'%';
+  $('tl').textContent=Math.ceil(left)+' s'+(speaking?' (paused)':'');$('bar').style.width=(left/DUR*100)+'%';
 }
 function finish(){
-  clearInterval(timer);active=false;if(SPEECH)speechSynthesis.cancel();
+  clearInterval(timer);active=false;speaking=false;if(SPEECH)speechSynthesis.cancel();
   var H=load('zm-history',[]),k=label(),prev=H.filter(function(r){return r.k===k}).map(function(r){return r.s});
   var best=prev.length?Math.max.apply(null,prev):null;
   H.push({t:Date.now(),s:score,w:wrong,k:k});save('zm-history',H);HF=k;
